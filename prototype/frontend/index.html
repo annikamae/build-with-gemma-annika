@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>CodeGuard — AI Security Auditor</title>
+    <meta name="description" content="100% Offline Code Security Auditor — Powered by Google Gemma 3 via Ollama">
+    <meta name="author" content="Annika Mae Pasaje">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        obsidian: {
+                            50: '#0f0e14',
+                            100: '#1a1823',
+                            200: '#242130',
+                            300: '#2e2a3d',
+                            400: '#3c354e',
+                            500: '#4a405f',
+                            dark: '#0a090f',
+                            canvas: '#0d0b15',
+                        },
+                        slate: {
+                            50: '#232431',
+                            100: '#2c2e3e',
+                            200: '#383a4d',
+                            border: '#474a5d',
+                        },
+                        severity: {
+                            emerald: '#10b981',
+                            cyan: '#22d3ee',
+                            amber: '#f59e0b',
+                            crimson: '#ef4444',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'shimmer': 'shimmer 2.5s infinite',
+                        'fade-up': 'fadeUp 0.7s ease-out forwards',
+                        'scan': 'scanPulse 3s ease-in-out infinite',
+                        'tilt-hover': 'tiltHover 0.4s ease-out forwards',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        shimmer: {
+                            '0%': { backgroundPosition: '-200% 0' },
+                            '100%': { backgroundPosition: '200% 0' },
+                        },
+                        fadeUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        scanPulse: {
+                            '0%, 100%': { opacity: '0.5', transform: 'translateX(-100%)' },
+                            '50%': { opacity: '1', transform: 'translateX(100%)' },
+                        },
+                        tiltHover: {
+                            '0%': { transform: 'rotateX(0deg) rotateY(0deg) scale(1)' },
+                            '100%': { transform: 'rotateX(3deg) rotateY(-3deg) scale(1.02)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ring-color: rgba(139, 92, 246, 0.45);
+            --inner-glow: rgba(139, 92, 246, 0.12);
+            --specular-border: rgba(139, 92, 246, 0.25);
+            --canvas-bg: #0d0b15;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) {
+                --canvas-bg: #0d0b15;
+            }
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background:
+                radial-gradient(circle at 12% 20%, rgba(139, 92, 246, 0.10) 0%, transparent 35%),
+                radial-gradient(circle at 88% 15%, rgba(34, 211, 238, 0.08) 0%, transparent 35%),
+                radial-gradient(circle at 30% 85%, rgba(245, 158, 11, 0.06) 0%, transparent 35%),
+                radial-gradient(circle at 90% 80%, rgba(239, 68, 68, 0.06) 0%, transparent 35%),
+                var(--canvas-bg);
+            min-height: 100vh;
+            color: #e5e7eb;
+            overflow-x: hidden;
+            selection: bg-purple-500 selection:text-white;
+        }
+
+        code, pre {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Ambient animated orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(64px);
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.6;
+            animation: float 10s ease-in-out infinite alternate;
+        }
+        .orb-1 { top: -10%; left: -10%; width: 480px; height: 480px; background: #8b5cf6; animation-delay: 0s; }
+        .orb-2 { top: 10%; right: -5%; width: 400px; height: 400px; background: #22d3ee; animation-delay: 2s; }
+        .orb-3 { bottom: -5%; left: 20%; width: 360px; height: 360px; background: #f59e0b; animation-delay: 4s; }
+        .orb-4 { bottom: 10%; right: -10%; width: 420px; height: 420px; background: #ef4444; animation-delay: 6s; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .orb { animation: none !important; transition: none !important; }
+            * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0a090f; }
+        ::-webkit-scrollbar-thumb { background: #4c1d95; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #7c3aed; }
+
+        /* Particle canvas */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Glass card */
+        .glass-panel {
+            position: relative;
+            background: rgba(10, 9, 15, 0.55);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--specular-border);
+            box-shadow: 0 0 0 1px inset rgba(255, 255, 255, 0.04), 0 24px 48px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .glass-panel::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.06), rgba(255,255,255,0.01));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: destination-out;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        /* Hover tilt + glow */
+        .glass-hover {
+            transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.4s ease, border-color 0.4s ease;
+            transform-style: preserve-3d;
+        }
+        .glass-hover:hover {
+            transform: rotateX(3deg) rotateY(-3deg) scale(1.015);
+            border-color: rgba(139, 92, 246, 0.45);
+            box-shadow: 0 0 40px -10px rgba(139, 92, 246, 0.35),
+                        0 24px 48px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Fade-up entry */
+        .fade-up {
+            opacity: 0;
+            animation: fadeUp 0.7s ease-out forwards;
+        }
+
+        /* Risk score gauge */
+        .risk-gauge {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            conic-gradient(
+                var(--risk-color) var(--risk-percent),
+                #1a1823 var(--risk-percent)
+            );
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.6), 0 0 20px var(--risk-glow);
+        }
+
+        .risk-gauge .gauge-value {
+            position: relative;
+            z-index: 2;
+            font-size: 1.25rem;
+            text-shadow: 0 0 12px var(--risk-glow);
+        }
+
+        .risk-gauge::after {
+            content: "";
+            position: absolute;
+            inset: 4px;
+            border-radius: 50%;
+            background: #0a090f;
+        }
+
+        /* Severity chips */
+        .sev-emerald { color: var(--severity-emerald); border-color: rgba(16, 185, 129, 0.3); background: rgba(16, 185, 129, 0.08); }
+        .sev-cyan { color: var(--severity-cyan); border-color: rgba(34, 211, 238, 0.3); background: rgba(34, 211, 238, 0.08); }
+        .sev-amber { color: var(--severity-amber); border-color: rgba(245, 158, 11, 0.3); background: rgba(245, 158, 11, 0.08); }
+        .sev-crimson { color: var(--severity-crimson); border-color: rgba(239, 68, 68, 0.3); background: rgba(239, 68, 68, 0.08); }
+
+        /* Scanner overlay */
+        .scan-overlay {
+            position: absolute;
+            inset: 0;
+            border-radius: 1rem;
+            background: linear-gradient(
+                to bottom,
+                transparent 0%,
+                rgba(139, 92, 246, 0.06) 45%,
+                rgba(139, 92, 246, 0.14) 50%,
+                rgba(139, 92, 246, 0.06) 55%,
+                transparent 100%
+            );
+            mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
+            animation: scan 3s linear infinite;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        /* Skeleton shimmer */
+        .skeleton {
+            background: linear-gradient(90deg, #1a1823 25%, #242130 50%, #1a1823 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 0.5rem;
+        }
+
+        /* Toast */
+        #toast {
+            transform: translateY(100px);
+            opacity: 0;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
+        }
+        #toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Copy button checkmark */
+        .copy-check {
+            display: none;
+        }
+        .copy-btn.copied .copy-check { display: inline; }
+        .copy-btn.copied .copy-text { display: none; }
+
+        /* Touch-friendly minimum size */
+        .touch-min { min-height: 44px; min-width: 44px; }
+
+        /* Responsive textarea */
+        .res-textarea {
+            resize: vertical;
+            transition: height 0.2s ease;
+        }
+
+        /* Focus ring */
+        .focus-ring:focus-visible {
+            outline: 2px solid var(--ring-color);
+            outline-offset: 2px;
+        }
+
+        /* Specular inner glow for cards */
+        .inner-glow {
+            position: relative;
+        }
+        .inner-glow::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: radial-gradient(600px circle at var(--mouse-x) var(--mouse-y), rgba(255,255,255,0.08), transparent 40%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .inner-glow:hover::after { opacity: 1; }
+
+        /* Benchmark button grid */
+        .bench-card {
+            transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+        }
+        .bench-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(99, 102, 241, 0.5);
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        header {
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .glass-hover:hover { transform: none; }
+            .scan-overlay { animation: none; }
+        }
+    </style>
+</head>
+<body class="bg-obsidian-dark text-gray-100 min-h-screen relative overflow-x-hidden">
+
+    <!-- Ambient orbs -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="orb orb-4"></div>
+
+    <!-- Background Particle Canvas -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- Top Navigation / Header -->
+    <header class="relative z-10 border-b border-white/10 bg-obsidian-dark/80 backdrop-blur-2xl flex items-center justify-between flex-wrap gap-3 px-4 py-3 md:px-6">
+        <div class="flex items-center space-x-2 flex-wrap gap-2">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-purple-600 via-indigo-500 to-fuchsia-500 p-[2px] flex items-center justify-center glow-purple animate-float">
+                <div class="w-full h-full bg-obsidian-dark rounded-[10px] flex items-center justify-center">
+                    <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                    </svg>
+                </div>
+            </div>
+            <div>
+                <div class="flex items-center space-x-2 flex-wrap gap-1.5">
+                    <span class="font-black text-2xl bg-gradient-to-r from-purple-300 via-fuchsia-300 to-indigo-300 bg-clip-text text-transparent gradient-text">CodeGuard</span>
+                </div>
+                <p class="text-[10px] font-medium text-gray-400 uppercase tracking-widest">Air-Gapped Security Engine</p>
+            </div>
+        </div>
+
+        <div class="flex items-center space-x-3 flex-wrap gap-2">
+            <div class="hidden sm:flex items-center space-x-3 text-xs bg-obsidian-200/60 border border-white/10 px-3 py-1.5 rounded-lg backdrop-blur-sm">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="text-gray-300">Model: <strong class="text-purple-300">gemma3:4b</strong></span>
+                <span class="text-gray-600">|</span>
+                <span class="text-gray-300">Inference: <strong class="text-emerald-400">Local Air-Gapped</strong></span>
+            </div>
+            <button onclick="runKaggleBenchmark()" class="text-xs bg-indigo-900/60 hover:bg-indigo-800/80 border border-indigo-500/30 text-indigo-200 px-3 py-1.5 rounded-lg transition-all cursor-pointer focus-ring">
+                Run Kaggle Bench
+            </button>
+            <button onclick="loadSample('python')" class="text-xs bg-purple-900/60 hover:bg-purple-800/80 border border-purple-500/30 text-purple-200 px-3 py-1.5 rounded-lg transition-all cursor-pointer focus-ring">
+                Load Vuln. Python
+            </button>
+            <button onclick="loadSample('js')" class="text-xs bg-purple-900/60 hover:bg-purple-800/80 border border-purple-500/30 text-purple-200 px-3 py-1.5 rounded-lg transition-all cursor-pointer focus-ring">
+                Load Vuln. JS
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace (Split View) -->
+    <main class="relative z-10 flex-1 container mx-auto px-4 py-4 sm:px-6 lg:px-8 max-w-7xl grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6">
+
+        <!-- Left: Input & Controls -->
+        <section class="lg:col-span-5 flex flex-col gap-4 fade-up" style="animation-delay: 0.1s;">
+            <!-- Code input card -->
+            <div class="glass-panel rounded-2xl p-5 md:p-6 flex flex-col gap-4 inner-glow glass-hover shadow-2xl">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2">
+                        <div class="w-7 h-7 rounded-lg bg-purple-500/20 border border-purple-500/30 flex items-center justify-center">
+                            <svg class="w-3.5 h-3.5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+                            </svg>
+                        </div>
+                        <h3 class="font-semibold text-gray-100 tracking-tight">Code to Audit</h3>
+                    </div>
+                    <span class="text-xs text-gray-500 font-mono" id="char-count">0 chars</span>
+                </div>
+                <textarea id="codeInput" rows="14" class="res-textarea w-full bg-obsidian-50/40 border border-white/10 rounded-xl p-4 text-gray-300 focus-ring focus:border-purple-500/50 focus:bg-obsidian-100/60 transition-all resize-y font-mono text-sm leading-relaxed placeholder-gray-600" placeholder="Paste code here…"></textarea>
+                <div class="flex items-center gap-3">
+                    <button onclick="runSecurityAudit()" id="scanBtn" class="flex-1 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-semibold py-3 px-6 rounded-xl shadow-lg shadow-purple-900/40 transition-all focus-ring active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed">
+                        Run Security Audit
+                    </button>
+                    <button onclick="clearResults()" class="text-xs text-gray-400 hover:text-white px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 transition-all focus-ring">Clear</button>
+                </div>
+            </div>
+
+            <!-- Scan status / scanner card -->
+            <div id="scanStatus" class="glass-panel rounded-2xl p-5 md:p-6 flex flex-col gap-3 hidden inner-glow glass-hover">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center">
+                        <svg class="w-5 h-5 text-indigo-400 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-gray-100">Scanning with Gemma</h4>
+                        <p class="text-xs text-indigo-300" id="scanDetail">Analyzing for vulnerabilities…</p>
+                    </div>
+                </div>
+                <div class="w-full bg-obsidian-50/40 rounded-full h-2 overflow-hidden border border-white/10">
+                    <div id="scanBar" class="h-full bg-gradient-to-r from-purple-500 to-indigo-500 w-0 transition-all duration-300 ease-out"></div>
+                </div>
+                <div class="flex items-center gap-2 pt-1">
+                    <div class="w-2 h-2 rounded-full bg-purple-500 animate-pulse"></div>
+                    <span class="text-xs text-gray-500 font-mono">Scanning…</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right: Results -->
+        <section class="lg:col-span-7 flex flex-col gap-4">
+            <!-- Risk score gauge card -->
+            <div class="glass-panel rounded-2xl p-6 md:p-8 flex flex-col items-center gap-5 fade-up inner-glow glass-hover" style="animation-delay: 0.2s;">
+                <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-widest">Risk Score</h3>
+                <div class="relative">
+                    <div class="risk-gauge" id="riskGauge" style="--risk-percent: 0%; --risk-color: var(--severity-emerald); --risk-glow: rgba(16, 185, 129, 0.35);">
+                        <span class="gauge-value" id="riskScoreText">0</span>
+                    </div>
+                </div>
+                <p class="text-lg font-semibold text-gray-100" id="riskLabel">Minimal risk</p>
+                <p class="text-xs text-gray-500 text-center max-w-xs">Based on detected vulnerabilities and their severity.</p>
+            </div>
+
+            <!-- Severity filter pills -->
+            <div class="glass-panel rounded-2xl p-4 md:p-5 flex items-center gap-2 fade-up inner-glow glass-hover" style="animation-delay: 0.3s;">
+                <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider shrink-0">Filter by severity</span>
+                <div class="flex flex-wrap gap-2 overflow-x-auto pb-1" id="sevFilters">
+                    <button onclick="setSeverityFilter('all')" class="sev-filter-btn active px-3 py-1.5 rounded-lg text-xs font-medium bg-white/10 border border-white/10 text-gray-300 hover:bg-white/20 transition-all focus-ring shrink-0">All</button>
+                    <button onclick="setSeverityFilter('critical')" class="sev-filter-btn sev-crimson px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-crimson/10 hover:border-crimson/40 transition-all focus-ring shrink-0">Critical</button>
+                    <button onclick="setSeverityFilter('high')" class="sev-filter-btn sev-amber px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-amber/10 hover:border-amber/40 transition-all focus-ring shrink-0">High</button>
+                    <button onclick="setSeverityFilter('medium')" class="sev-filter-btn sev-cyan px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-cyan/10 hover:border-cyan/40 transition-all focus-ring shrink-0">Medium</button>
+                    <button onclick="setSeverityFilter('low')" class="sev-filter-btn sev-emerald px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-emerald/10 hover:border-emerald/40 transition-all focus-ring shrink-0">Low</button>
+                </div>
+            </div>
+
+            <!-- Vulnerabilities list -->
+            <div id="resultsContainer" class="flex-1 flex flex-col gap-3 fade-up" style="animation-delay: 0.4s;">
+                <!-- results injected here -->
+            </div>
+            <div id="emptyState" class="hidden flex-col items-center justify-center py-12 text-center fade-up" style="animation-delay: 0.4s;">
+                <div class="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mb-4">
+                    <svg class="w-8 h-8 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                </div>
+                <h4 class="text-lg font-semibold text-gray-100">No vulnerabilities found</h4>
+                <p class="text-gray-400 text-sm mt-1">Your code looks clean. Run an audit to confirm.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Copy toast -->
+    <div id="toast" class="fixed bottom-6 right-6 glass-panel rounded-xl px-4 py-3 shadow-2xl z-50 flex items-center gap-3 border-l-4 border-emerald-500">
+        <div class="w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center">
+            <svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+            </svg>
+        </div>
+        <div>
+            <div class="text-sm font-semibold text-gray-100">Fix copied</div>
+            <div class="text-xs text-gray-400">The fix has been copied to your clipboard.</div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin;
+        let currentResults = null;
+        let currentSeverity = 'all';
+
+        const sevColors = {
+            critical: { color: '#ef4444', glow: 'rgba(239, 68, 68, 0.4)', border: 'rgba(239, 68, 68, 0.3)', bg: 'rgba(239, 68, 68, 0.08)' },
+            high:     { color: '#f59e0b', glow: 'rgba(245, 158, 11, 0.4)', border: 'rgba(245, 158, 11, 0.3)', bg: 'rgba(245, 158, 11, 0.08)' },
+            medium:   { color: '#22d3ee', glow: 'rgba(34, 211, 238, 0.4)', border: 'rgba(34, 211, 238, 0.3)', bg: 'rgba(34, 211, 238, 0.08)' },
+            low:      { color: '#10b981', glow: 'rgba(16, 185, 129, 0.4)', border: 'rgba(16, 185, 129, 0.3)', bg: 'rgba(16, 185, 129, 0.08)' },
+        };
+
+        // Mouse-follow inner glow
+        document.addEventListener('mousemove', (e) => {
+            const x = (e.clientX / window.innerWidth) * 100;
+            const y = (e.clientY / window.innerHeight) * 100;
+            document.querySelectorAll('.inner-glow').forEach(el => {
+                el.style.setProperty('--mouse-x', x + '%');
+                el.style.setProperty('--mouse-y', y + '%');
+            });
+        });
+
+        // Particle background
+        (function() {
+            const canvas = document.getElementById('particle-canvas');
+            const ctx = canvas.getContext('2d');
+            let width, height;
+            let particles = [];
+
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * width;
+                    this.y = Math.random() * height;
+                    this.vx = (Math.random() - 0.5) * 0.4;
+                    this.vy = (Math.random() - 0.5) * 0.4;
+                    this.radius = Math.random() * 1.5 + 0.5;
+                    this.alpha = Math.random() * 0.5 + 0.1;
+                }
+                update() {
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    if (this.x < 0 || this.x > width) this.vx *= -1;
+                    if (this.y < 0 || this.y > height) this.vy *= -1;
+                }
+                draw() {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(139, 92, 246, ${this.alpha})`;
+                    ctx.fill();
+                }
+            }
+
+            for (let i = 0; i < 40; i++) particles.push(new Particle());
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+                particles.forEach(p => { p.update(); p.draw(); });
+                for (let i = 0; i < particles.length; i++) {
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const dx = particles[i].x - particles[j].x;
+                        const dy = particles[i].y - particles[j].y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        if (dist < 120) {
+                            ctx.beginPath();
+                            ctx.moveTo(particles[i].x, particles[i].y);
+                            ctx.lineTo(particles[j].x, particles[j].y);
+                            ctx.strokeStyle = `rgba(139, 92, 246, ${0.1 * (1 - dist / 120)})`;
+                            ctx.lineWidth = 0.5;
+                            ctx.stroke();
+                        }
+                    }
+                }
+                requestAnimationFrame(animate);
+            }
+            animate();
+        })();
+
+        async function runSecurityAudit() {
+            const code = document.getElementById('codeInput').value.trim();
+            if (!code) return;
+
+            const btn = document.getElementById('scanBtn');
+            const status = document.getElementById('scanStatus');
+            const bar = document.getElementById('scanBar');
+            const detail = document.getElementById('scanDetail');
+            const results = document.getElementById('resultsContainer');
+            const empty = document.getElementById('emptyState');
+
+            btn.disabled = true;
+            btn.innerHTML = 'Scanning…';
+            results.innerHTML = '';
+            results.classList.add('hidden');
+            empty.classList.add('hidden');
+            status.classList.remove('hidden');
+
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.random() * 12;
+                if (progress > 90) progress = 90;
+                bar.style.width = progress + '%';
+            }, 150);
+
+            try {
+                const res = await fetch(`${API_BASE}/api/scan-code`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code })
+                });
+                if (!res.ok) throw new Error('Audit failed');
+                const data = await res.json();
+                currentResults = data;
+                clearInterval(interval);
+                bar.style.width = '100%';
+                detail.textContent = 'Audit complete.';
+                setTimeout(() => {
+                    status.classList.add('hidden');
+                    btn.disabled = false;
+                    btn.innerHTML = 'Run Security Audit';
+                    renderResults(data);
+                }, 400);
+            } catch (err) {
+                clearInterval(interval);
+                status.classList.add('hidden');
+                btn.disabled = false;
+                btn.innerHTML = 'Run Security Audit';
+                alert('Could not reach the backend. ' + err.message);
+            }
+        }
+
+        async function scanGitDiff() {
+            try {
+                const res = await fetch(`${API_BASE}/api/scan-git`);
+                if (!res.ok) throw new Error('Git scan failed');
+                const data = await res.json();
+                currentResults = data;
+                document.getElementById('codeInput').value = data.staged_diff || '';
+                renderResults(data);
+            } catch (err) {
+                alert('Git scan unavailable: ' + err.message);
+            }
+        }
+
+        async function runKaggleBenchmark() {
+            try {
+                const res = await fetch(`${API_BASE}/api/run-kaggle-benchmark`);
+                if (!res.ok) throw new Error('Benchmark failed');
+                const data = await res.json();
+                alert('Kaggle benchmark complete: ' + (data.coverage || 'N/A') + ' coverage');
+            } catch (err) {
+                alert('Benchmark unavailable: ' + err.message);
+            }
+        }
+
+        function renderResults(data) {
+            const results = document.getElementById('resultsContainer');
+            const empty = document.getElementById('emptyState');
+            const scoreText = document.getElementById('riskScoreText');
+            const gauge = document.getElementById('riskGauge');
+            const label = document.getElementById('riskLabel');
+            const charCount = document.getElementById('char-count');
+
+            const score = Math.round(data.risk_score || 0);
+            charCount.textContent = (document.getElementById('codeInput').value.length) + ' chars';
+
+            // Color shift based on score
+            let riskColor, riskGlow, riskLabelText;
+            if (score >= 75) { riskColor = '#ef4444'; riskGlow = 'rgba(239, 68, 68, 0.5)'; riskLabelText = 'Critical risk'; }
+            else if (score >= 50) { riskColor = '#f59e0b'; riskGlow = 'rgba(245, 158, 11, 0.5)'; riskLabelText = 'High risk'; }
+            else if (score >= 25) { riskColor = '#22d3ee'; riskGlow = 'rgba(34, 211, 238, 0.45)'; riskLabelText = 'Moderate risk'; }
+            else { riskColor = '#10b981'; riskGlow = 'rgba(16, 185, 129, 0.4)'; riskLabelText = 'Minimal risk'; }
+
+            gauge.style.setProperty('--risk-percent', score + '%');
+            gauge.style.setProperty('--risk-color', riskColor);
+            gauge.style.setProperty('--risk-glow', riskGlow);
+            scoreText.textContent = score;
+            label.textContent = riskLabelText;
+
+            const vulns = (data.vulnerabilities || []).filter(v => currentSeverity === 'all' || v.severity === currentSeverity);
+
+            results.innerHTML = '';
+            if (vulns.length === 0) {
+                results.classList.add('hidden');
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+            results.classList.remove('hidden');
+
+            vulns.forEach((v, i) => {
+                const s = sevColors[v.severity] || sevColors.low;
+                const el = document.createElement('div');
+                el.className = 'glass-panel rounded-xl p-4 md:p-5 flex flex-col md:flex-row gap-4 inner-glow glass-hover border-l-4 border-l-transparent';
+                el.style.borderLeftColor = s.border;
+                el.style.animation = 'fadeUp 0.5s ease-out forwards';
+                el.style.animationDelay = (i * 0.08) + 's';
+                el.style.opacity = '0';
+
+                el.innerHTML = `
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="px-2 py-0.5 rounded text-xs font-bold border" style="color:${s.color};border-color:${s.border};background:${s.bg}">${v.severity.toUpperCase()}</span>
+                            <span class="text-xs text-gray-500 font-mono">${v.type || 'issue'}</span>
+                        </div>
+                        <div class="text-sm text-gray-200 leading-relaxed mb-3">${v.description || ''}</div>
+                        ${v.code_snippet ? `
+                            <div class="mb-3">
+                                <div class="text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-1">Vulnerable code</div>
+                                <pre class="bg-obsidian-50/40 border border-white/10 rounded-lg p-3 overflow-x-auto text-xs text-gray-300 font-mono leading-relaxed"><code>${escapeHtml(v.code_snippet)}</code></pre>
+                            </div>
+                        ` : ''}
+                        ${v.fix ? `
+                            <div class="mb-3">
+                                <div class="text-[10px] font-semibold text-emerald-400 uppercase tracking-wider mb-1">Suggested fix</div>
+                                <pre class="bg-green-950/20 border border-emerald-500/20 rounded-lg p-3 overflow-x-auto text-xs text-emerald-200 font-mono leading-relaxed"><code>${escapeHtml(v.fix)}</code></pre>
+                            </div>
+                        ` : ''}
+                    </div>
+                    <div class="flex items-end gap-2 md:ml-4 shrink-0">
+                        ${v.fix ? `
+                            <button onclick="copyFix(this, ${JSON.stringify(v.fix).replace(/"/g, '&quot;')})" class="copy-btn p-2 rounded-lg bg-white/5 border border-white/10 text-gray-300 hover:bg-purple-500/20 hover:text-purple-300 hover:border-purple-500/40 transition-all focus-ring touch-min" title="Copy fix">
+                                <svg class="copy-text w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+                                <svg class="copy-check w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+                results.appendChild(el);
+            });
+        }
+
+        function setSeverityFilter(sev) {
+            currentSeverity = sev;
+            document.querySelectorAll('.sev-filter-btn').forEach(b => {
+                b.classList.remove('active', 'bg-white/20', 'text-white');
+                b.classList.add('bg-white/10', 'text-gray-300');
+            });
+            const btn = Array.from(document.querySelectorAll('.sev-filter-btn')).find(b => b.textContent.toLowerCase().includes(sev === 'all' ? 'all' : sev));
+            if (btn) {
+                btn.classList.remove('bg-white/10', 'text-gray-300');
+                btn.classList.add('active', 'bg-white/20', 'text-white');
+            }
+            if (currentResults) renderResults(currentResults);
+        }
+
+        function copyFix(btn, fixText) {
+            navigator.clipboard.writeText(fixText).then(() => {
+                btn.classList.add('copied');
+                showToast();
+                setTimeout(() => btn.classList.remove('copied'), 1400);
+            });
+        }
+
+        function showToast() {
+            const t = document.getElementById('toast');
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2500);
+        }
+
+        function clearResults() {
+            document.getElementById('codeInput').value = '';
+            document.getElementById('resultsContainer').innerHTML = '';
+            document.getElementById('resultsContainer').classList.add('hidden');
+            document.getElementById('emptyState').classList.add('hidden');
+            document.getElementById('char-count').textContent = '0 chars';
+            document.getElementById('riskScoreText').textContent = '0';
+            document.getElementById('riskGauge').style.setProperty('--risk-percent', '0%');
+            document.getElementById('riskLabel').textContent = 'Minimal risk';
+        }
+
+        function loadSample(lang) {
+            const samples = {
+                python: `import os, subprocess, pickle
+
+def run_cmd(user_input):
+    # CRITICAL: command injection
+    subprocess.call(user_input, shell=True)
+
+def load_data(path):
+    # HIGH: insecure deserialization
+    with open(path, 'rb') as f:
+        return pickle.load(f)
+
+SECRET = "sk-hardcoded-key-12345"`,
+
+                js: `const express = require('express');
+const app = express();
+
+app.get('/user', (req, res) => {
+  // CRITICAL: XSS via innerHTML
+  document.getElementById('profile').innerHTML = req.query.name;
+});
+
+app.post('/exec', (req, res) => {
+  // CRITICAL: command injection
+  eval(req.body.code);
+});
+
+const token = "ghp_hardcoded";`
+            };
+            document.getElementById('codeInput').value = samples[lang];
+            document.getElementById('char-count').textContent = samples[lang].length + ' chars';
+        }
+
+        // Demo-mode fallback when backend unreachable
+        async function fetchWithFallback(url, opts) {
+            try {
+                const res = await fetch(url, opts);
+                if (res.ok) return await res.json();
+            } catch (e) { /* fall through */ }
+            return null;
+        }
+
+        escapeHtml = (unsafe) => {
+            return unsafe
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        };
+    </script>
+</body>
+</html>
