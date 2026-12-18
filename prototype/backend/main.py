@@ -9,11 +9,12 @@ import requests
 from dotenv import load_dotenv
 
 from prototype.backend.snowflake_logger import log_audit_event, get_audit_summary
+from prototype.backend.supabase_client import log_scan_to_supabase, save_benchmark_to_supabase, get_supabase_history
 from prototype.backend.kaggle_benchmark import run_kaggle_benchmark
 
 load_dotenv()
 
-app = FastAPI(title="CodeGuard Security API", version="2.0.0")
+app = FastAPI(title="CodeGuard Security API", version="2.1.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -44,11 +45,31 @@ def parse_ollama_response(response_text: str):
             return None
 
 def log_audit_telemetry(scan_type: str, result: dict):
-    """Safely log anonymized telemetry without leaking source code or credentials."""
+    """Safely log anonymized telemetry to both Snowflake and Supabase without leaking source code."""
     try:
         risk_score = result.get("risk_score", 0) if isinstance(result, dict) else 0
-        vulns_count = len(result.get("vulnerabilities", [])) if isinstance(result, dict) else 0
+        vulns = result.get("vulnerabilities", []) if isinstance(result, dict) else []
+        vulns_count = len(vulns)
+        summary = result.get("summary", "")
+
+        # Compute severity counts
+        severity_counts = {"CRITICAL": 0, "HIGH": 0, "MEDIUM": 0, "LOW": 0}
+        for v in vulns:
+            sev = v.get("severity", "MEDIUM").upper()
+            if sev in severity_counts:
+                severity_counts[sev] += 1
+
+        # 1. Log to Snowflake / Local fallback
         log_audit_event(scan_type=scan_type, risk_score=risk_score, vulns_count=vulns_count, model=MODEL)
+
+        # 2. Log to Supabase / Local fallback
+        log_scan_to_supabase(
+            scan_mode=scan_type,
+            risk_score=risk_score,
+            summary=summary,
+            severity_counts=severity_counts,
+            model=MODEL
+        )
     except Exception:
         pass
 
@@ -136,10 +157,20 @@ async def snowflake_summary():
     """Retrieve Snowflake & offline audit telemetry summary statistics."""
     return get_audit_summary()
 
+@app.get("/api/supabase-history")
+async def supabase_history():
+    """Retrieve Supabase scan history and storage connection status."""
+    return get_supabase_history()
+
 @app.get("/api/run-kaggle-benchmark")
 async def kaggle_benchmark():
-    """Execute Kaggle Build with Gemma benchmark suite and return summary evaluation report."""
-    return run_kaggle_benchmark(get_ai_audit)
+    """Execute Kaggle Build with Gemma benchmark suite, save to Supabase, and return summary report."""
+    report = run_kaggle_benchmark(get_ai_audit)
+    try:
+        save_benchmark_to_supabase(report)
+    except Exception:
+        pass
+    return report
 
 FRONTEND_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend")
 
@@ -152,12 +183,14 @@ async def root():
 
 @app.get("/api/health")
 async def health():
+    supabase_status = "Supabase Cloud Connected" if os.getenv("SUPABASE_URL") else "Local Offline Buffer"
     return {
         "status": "ok",
         "service": "CodeGuard",
         "demo_mode": DEMO_MODE,
         "ollama_url": OLLAMA_URL,
         "model": MODEL,
+        "supabase_telemetry": supabase_status,
         "snowflake_telemetry": "active",
         "kaggle_benchmark": "ready"
     }

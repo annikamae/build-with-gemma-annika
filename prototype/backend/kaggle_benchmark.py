@@ -6,8 +6,17 @@ import json
 import time
 from pathlib import Path
 
-DATA_DIR = Path(__file__).resolve().parent.parent / "data"
-DATA_DIR.mkdir(parents=True, exist_ok=True)
+# On Vercel, the filesystem is read-only except /tmp
+if os.getenv("VERCEL") == "1":
+    DATA_DIR = Path("/tmp")
+else:
+    DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+
+try:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+except Exception:
+    pass
+
 WRITEUP_SUMMARY_PATH = DATA_DIR / "kaggle_writeup_summary.json"
 
 SAMPLES_DIR = Path(__file__).resolve().parent.parent / "samples"

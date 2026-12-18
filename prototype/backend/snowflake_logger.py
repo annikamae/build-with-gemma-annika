@@ -6,8 +6,17 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-DATA_DIR = Path(__file__).resolve().parent.parent / "data"
-DATA_DIR.mkdir(parents=True, exist_ok=True)
+# On Vercel, the filesystem is read-only except /tmp
+if os.getenv("VERCEL") == "1":
+    DATA_DIR = Path("/tmp")
+else:
+    DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+
+try:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+except Exception:
+    pass
+
 LOCAL_LOG_PATH = DATA_DIR / "snowflake_audit_log.jsonl"
 
 def log_audit_event(scan_type: str, risk_score: int, vulns_count: int, model: str, repo_hash: str = "local-dev-repo"):
