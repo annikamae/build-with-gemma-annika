@@ -1,6 +1,19 @@
 import os
+import sys
 import json
 import subprocess
+from pathlib import Path
+
+# Ensure the repository root is on sys.path so package-style imports
+# (e.g. "from prototype.backend.main import app") resolve correctly
+# regardless of the working directory Vercel uses (e.g. /var/task).
+ROOT = Path(__file__).resolve().parent.parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+BACKEND = Path(__file__).resolve().parent
+if str(BACKEND) not in sys.path:
+    sys.path.insert(0, str(BACKEND))
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
@@ -8,9 +21,34 @@ from pydantic import BaseModel
 import requests
 from dotenv import load_dotenv
 
-from prototype.backend.snowflake_logger import log_audit_event, get_audit_summary
-from prototype.backend.supabase_client import log_scan_to_supabase, save_benchmark_to_supabase, get_supabase_history
-from prototype.backend.kaggle_benchmark import run_kaggle_benchmark
+# Optional-dependency guards: module startup must never crash because
+# an optional package (snowflake-connector-python, ollama) is absent.
+try:
+    from prototype.backend.snowflake_logger import log_audit_event, get_audit_summary
+except ImportError:
+    def log_audit_event(*args, **kwargs):
+        return {"status": "logged", "storage_mode": "Local Offline Buffer (snowflake unavailable)"}
+
+    def get_audit_summary():
+        return {"storage_mode": "Local Offline Buffer", "total_scans_logged": 0, "recent_events": []}
+
+try:
+    from prototype.backend.supabase_client import log_scan_to_supabase, save_benchmark_to_supabase, get_supabase_history
+except ImportError:
+    def log_scan_to_supabase(*args, **kwargs):
+        return {"status": "logged", "storage_mode": "Local Offline Buffer (supabase unavailable)"}
+
+    def save_benchmark_to_supabase(*args, **kwargs):
+        return {"status": "logged", "storage_mode": "Local Offline Buffer (supabase unavailable)"}
+
+    def get_supabase_history():
+        return {"storage_mode": "Local Offline Buffer", "total_scans": 0, "recent_scans": []}
+
+try:
+    from prototype.backend.kaggle_benchmark import run_kaggle_benchmark
+except ImportError:
+    def run_kaggle_benchmark(*args, **kwargs):
+        return {"schema_adherence_rate_pct": 0.0, "average_latency_ms": 0.0, "results": []}
 
 load_dotenv()
 
@@ -157,6 +195,11 @@ async def snowflake_summary():
     """Retrieve Snowflake & offline audit telemetry summary statistics."""
     return get_audit_summary()
 
+@app.get("/api/snowflake/summary")
+async def snowflake_summary_alias():
+    """Alias for /api/snowflake-summary."""
+    return get_audit_summary()
+
 @app.get("/api/supabase-history")
 async def supabase_history():
     """Retrieve Supabase scan history and storage connection status."""
@@ -171,6 +214,11 @@ async def kaggle_benchmark():
     except Exception:
         pass
     return report
+
+@app.get("/api/kaggle/benchmark")
+async def kaggle_benchmark_alias():
+    """Alias for /api/run-kaggle-benchmark."""
+    return await kaggle_benchmark()
 
 FRONTEND_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend")
 

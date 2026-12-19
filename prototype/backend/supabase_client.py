@@ -20,10 +20,37 @@ except Exception:
 LOCAL_SCAN_LOG = DATA_DIR / "supabase_scan_buffer.jsonl"
 LOCAL_BENCH_LOG = DATA_DIR / "supabase_benchmark_buffer.jsonl"
 
+def _resolve_supabase_key():
+    """Resolve a Supabase key from any of the supported env var formats.
+
+    Supports:
+      - SUPABASE_SERVICE_ROLE_KEY (server-side service role key, preferred on Vercel)
+      - SUPABASE_ANON_KEY (client-side anon key, fallback)
+      - sb_secret_... (Supabase project secret key format)
+      - sb_publishable_... (Supabase publishable key format)
+    Returns (key, source_name) or (None, None) when none are configured.
+    """
+    candidates = [
+        ("SUPABASE_SERVICE_ROLE_KEY", os.getenv("SUPABASE_SERVICE_ROLE_KEY")),
+        ("SUPABASE_ANON_KEY", os.getenv("SUPABASE_ANON_KEY")),
+    ]
+    for name in os.environ:
+        value = os.getenv(name)
+        if not value:
+            continue
+        if name.startswith("sb_secret_") or name.startswith("sb_publishable_"):
+            candidates.append((name, value))
+
+    for source_name, key in candidates:
+        if key:
+            return key, source_name
+    return None, None
+
+
 def get_supabase_client():
     """Initializes and returns the Supabase client if credentials are configured."""
     supabase_url = os.getenv("SUPABASE_URL")
-    supabase_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY") or os.getenv("SUPABASE_ANON_KEY")
+    supabase_key, _ = _resolve_supabase_key()
 
     if not supabase_url or not supabase_key:
         return None
