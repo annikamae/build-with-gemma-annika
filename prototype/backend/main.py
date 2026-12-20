@@ -16,7 +16,7 @@ if str(BACKEND) not in sys.path:
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel
 import requests
 from dotenv import load_dotenv
@@ -226,7 +226,12 @@ FRONTEND_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__fi
 async def root():
     dashboard = os.path.join(FRONTEND_DIR, "index.html")
     if os.path.exists(dashboard):
-        return FileResponse(dashboard)
+        with open(dashboard, "r", encoding="utf-8") as f:
+            return HTMLResponse(content=f.read())
+    return HTMLResponse(content=f"<h1>CodeGuard UI Not Found</h1><p>Dashboard missing at {dashboard}</p>", status_code=404)
+
+@app.get("/api")
+async def api_root():
     return {"service": "CodeGuard Security API", "health": "/api/health"}
 
 @app.get("/api/health")
