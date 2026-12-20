@@ -5,9 +5,5 @@
     { "src": "/meta.json", "dest": "/api/index.py" },
     { "src": "/api/.*", "dest": "/api/index.py" },
     { "src": "/(.*)", "dest": "/api/index.py" }
-  ],
-  "includeFiles": [
-    "prototype/**",
-    "api/**"
   ]
 }
