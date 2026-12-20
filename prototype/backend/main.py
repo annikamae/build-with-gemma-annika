@@ -220,15 +220,30 @@ async def kaggle_benchmark_alias():
     """Alias for /api/run-kaggle-benchmark."""
     return await kaggle_benchmark()
 
-FRONTEND_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend")
+# Resolve frontend path relative to project root
+# File structure: /var/task/prototype/backend/main.py
+# Target: /var/task/prototype/frontend/index.html
+ROOT_DIR = Path(__file__).resolve().parent.parent.parent
+POSSIBLE_PATHS = [
+    ROOT_DIR / "prototype" / "frontend" / "index.html",
+    ROOT_DIR / "frontend" / "index.html",
+    Path.cwd() / "prototype" / "frontend" / "index.html",
+    Path.cwd() / "frontend" / "index.html"
+]
 
 @app.get("/")
 async def root():
-    dashboard = os.path.join(FRONTEND_DIR, "index.html")
-    if os.path.exists(dashboard):
-        with open(dashboard, "r", encoding="utf-8") as f:
-            return HTMLResponse(content=f.read())
-    return HTMLResponse(content=f"<h1>CodeGuard UI Not Found</h1><p>Dashboard missing at {dashboard}</p>", status_code=404)
+    for dashboard in POSSIBLE_PATHS:
+        if dashboard.exists():
+            with open(dashboard, "r", encoding="utf-8") as f:
+                return HTMLResponse(content=f.read())
+
+    # Debugging information if missing
+    debug_msg = f"Dashboard not found. Checked: {[str(p) for p in POSSIBLE_PATHS]}. "
+    if ROOT_DIR.exists():
+        debug_msg += f"ROOT_DIR {ROOT_DIR} contents: {list(os.listdir(ROOT_DIR))}"
+
+    return HTMLResponse(content=f"<h1>CodeGuard UI Not Found</h1><p>{debug_msg}</p>", status_code=404)
 
 @app.get("/api")
 async def api_root():
