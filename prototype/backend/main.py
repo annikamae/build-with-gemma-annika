@@ -7,7 +7,7 @@ from pathlib import Path
 # Ensure the repository root is on sys.path so package-style imports
 # (e.g. "from prototype.backend.main import app") resolve correctly
 # regardless of the working directory Vercel uses (e.g. /var/task).
-ROOT = Path(__file__).resolve().parent.parent.parent
+ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 BACKEND = Path(__file__).resolve().parent
@@ -221,12 +221,14 @@ async def kaggle_benchmark_alias():
     return await kaggle_benchmark()
 
 # Resolve frontend path relative to project root
-# File structure: /var/task/prototype/backend/main.py
-# Target: /var/task/prototype/frontend/index.html
-ROOT_DIR = Path(__file__).resolve().parent.parent.parent
+# File structure: /var/task/prototype/backend/main.py (or similar)
+# Target: /var/task/public/index.html or frontend/index.html
+ROOT_DIR = Path(__file__).resolve().parent.parent
 POSSIBLE_PATHS = [
-    ROOT_DIR / "prototype" / "frontend" / "index.html",
+    ROOT_DIR.parent / "public" / "index.html",
+    ROOT_DIR / "public" / "index.html",
     ROOT_DIR / "frontend" / "index.html",
+    Path.cwd() / "public" / "index.html",
     Path.cwd() / "prototype" / "frontend" / "index.html",
     Path.cwd() / "frontend" / "index.html"
 ]

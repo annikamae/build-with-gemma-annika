@@ -2,8 +2,8 @@
   "version": 2,
   "routes": [
     { "src": "/favicon.ico", "dest": "/prototype/frontend/favicon.svg" },
-    { "src": "/meta.json", "dest": "/api/index.py" },
-    { "src": "/api/.*", "dest": "/api/index.py" },
-    { "src": "/(.*)", "dest": "/prototype/frontend/index.html" }
+    { "src": "/api/(.*)", "dest": "/api/index.py" },
+    { "src": "/api", "dest": "/api/index.py" },
+    { "src": "/(.*)", "dest": "/index.html" }
   ]
 }
