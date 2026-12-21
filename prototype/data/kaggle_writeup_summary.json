@@ -1,0 +1,28 @@
+{
+  "track": "Kaggle Build with Gemma Track (305 CodeFest)",
+  "model": "gemma3:4b",
+  "total_test_cases": 2,
+  "schema_adherence_rate_pct": 100.0,
+  "average_latency_ms": 0.57,
+  "results": [
+    {
+      "filename": "vulnerable_auth.py",
+      "success": true,
+      "schema_valid": true,
+      "risk_score": 88,
+      "detected_vulnerabilities": 2,
+      "expected_vulnerabilities": 2,
+      "latency_ms": 0.0
+    },
+    {
+      "filename": "vulnerable_api.js",
+      "success": true,
+      "schema_valid": true,
+      "risk_score": 88,
+      "detected_vulnerabilities": 2,
+      "expected_vulnerabilities": 2,
+      "latency_ms": 1.15
+    }
+  ],
+  "markdown_writeup": "# Kaggle Gemma Benchmark Report \u2014 CodeGuard\n- **Model Evaluated:** gemma3:4b\n- **Total Test Cases:** 2\n- **JSON Schema Adherence:** 100.0%\n- **Average Scan Latency:** 0.57ms\n- **Air-Gapped Privacy:** 100% Offline (Zero Telemetry)\n"
+}
