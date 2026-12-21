@@ -1,9 +1,6 @@
 {
   "version": 2,
-  "routes": [
-    { "src": "/favicon.ico", "dest": "/prototype/frontend/favicon.svg" },
-    { "src": "/api/(.*)", "dest": "/api/index.py" },
-    { "src": "/api", "dest": "/api/index.py" },
-    { "src": "/(.*)", "dest": "/index.html" }
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index.py" }
   ]
 }
