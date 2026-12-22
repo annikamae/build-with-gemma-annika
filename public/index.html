@@ -499,7 +499,6 @@
     </div>
 
     <script>
-        const API_BASE = window.location.origin;
         let currentResults = null;
         let currentSeverity = 'all';
 
@@ -608,7 +607,7 @@
             }, 150);
 
             try {
-                const res = await fetch(`${API_BASE}/api/scan-code`, {
+                const res = await fetch('/api/scan-code', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ code })
@@ -637,7 +636,7 @@
 
         async function scanGitDiff() {
             try {
-                const res = await fetch(`${API_BASE}/api/scan-git`);
+                const res = await fetch('/api/scan-git');
                 if (!res.ok) throw new Error('Git scan failed');
                 const data = await res.json();
                 currentResults = data;
@@ -650,7 +649,7 @@
 
         async function runKaggleBenchmark() {
             try {
-                const res = await fetch(`${API_BASE}/api/run-kaggle-benchmark`);
+                const res = await fetch('/api/run-kaggle-benchmark');
                 if (!res.ok) throw new Error('Benchmark failed');
                 const data = await res.json();
                 alert('Kaggle benchmark complete: ' + (data.coverage || 'N/A') + ' coverage');
@@ -820,7 +819,7 @@ const token = "ghp_hardcoded";`
 
         async function refreshSupabaseStatus() {
     try {
-        const res = await fetch(`${API_BASE}/api/health`);
+        const res = await fetch('/api/health');
         if (res.ok) {
             const data = await res.json();
             const dot = document.getElementById('supabase-dot');
@@ -851,7 +850,7 @@ async function refreshHistory() {
     const list = document.getElementById('historyList');
     const empty = document.getElementById('historyEmpty');
     try {
-        const res = await fetch(`${API_BASE}/api/supabase-history`);
+        const res = await fetch('/api/supabase-history');
         if (!res.ok) throw new Error('History unavailable');
         const data = await res.json();
         const scans = data.recent_scans || [];
