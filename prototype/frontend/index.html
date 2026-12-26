@@ -6,70 +6,7 @@
     <title>CodeGuard — AI Security Auditor</title>
     <meta name="description" content="100% Offline Code Security Auditor — Powered by Google Gemma 3 via Ollama">
     <meta name="author" content="Annika Mae Pasaje">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        obsidian: {
-                            50: '#0f0e14',
-                            100: '#1a1823',
-                            200: '#242130',
-                            300: '#2e2a3d',
-                            400: '#3c354e',
-                            500: '#4a405f',
-                            dark: '#0a090f',
-                            canvas: '#0d0b15',
-                        },
-                        slate: {
-                            50: '#232431',
-                            100: '#2c2e3e',
-                            200: '#383a4d',
-                            border: '#474a5d',
-                        },
-                        severity: {
-                            emerald: '#10b981',
-                            cyan: '#22d3ee',
-                            amber: '#f59e0b',
-                            crimson: '#ef4444',
-                        }
-                    },
-                    animation: {
-                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-                        'float': 'float 6s ease-in-out infinite',
-                        'shimmer': 'shimmer 2.5s infinite',
-                        'fade-up': 'fadeUp 0.7s ease-out forwards',
-                        'scan': 'scanPulse 3s ease-in-out infinite',
-                        'tilt-hover': 'tiltHover 0.4s ease-out forwards',
-                    },
-                    keyframes: {
-                        float: {
-                            '0%, 100%': { transform: 'translateY(0px)' },
-                            '50%': { transform: 'translateY(-10px)' },
-                        },
-                        shimmer: {
-                            '0%': { backgroundPosition: '-200% 0' },
-                            '100%': { backgroundPosition: '200% 0' },
-                        },
-                        fadeUp: {
-                            '0%': { opacity: '0', transform: 'translateY(20px)' },
-                            '100%': { opacity: '1', transform: 'translateY(0)' },
-                        },
-                        scanPulse: {
-                            '0%, 100%': { opacity: '0.5', transform: 'translateX(-100%)' },
-                            '50%': { opacity: '1', transform: 'translateX(100%)' },
-                        },
-                        tiltHover: {
-                            '0%': { transform: 'rotateX(0deg) rotateY(0deg) scale(1)' },
-                            '100%': { transform: 'rotateX(3deg) rotateY(-3deg) scale(1.02)' },
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    <link rel="stylesheet" href="styles.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -177,19 +114,24 @@
         }
 
         /* Fade-up entry */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
         .fade-up {
             opacity: 0;
             animation: fadeUp 0.7s ease-out forwards;
         }
+        .fade-up.force-visible { opacity: 1 !important; animation: none !important; transform: none !important; }
 
         /* Risk score gauge */
         .risk-gauge {
             width: 100px;
             height: 100px;
             border-radius: 50%;
-            conic-gradient(
-                var(--risk-color) var(--risk-percent),
-                #1a1823 var(--risk-percent)
+            background: conic-gradient(
+                var(--risk-color, #10b981) var(--risk-percent, 0%),
+                #1a1823 var(--risk-percent, 0%)
             );
             position: relative;
             display: flex;
@@ -912,8 +854,11 @@ escapeHtml = (unsafe) => {
         };
 
         // Initialize Supabase status badge and history view on load
-        refreshSupabaseStatus();
-        refreshHistory();
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.fade-up').forEach(el => el.classList.add('force-visible'));
+            Promise.resolve().then(refreshSupabaseStatus).catch(() => {});
+            Promise.resolve().then(refreshHistory).catch(() => {});
+        });
     </script>
 </body>
 </html>

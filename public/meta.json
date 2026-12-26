@@ -1,0 +1,6 @@
+{
+  "name": "CodeGuard",
+  "description": "100% offline code security auditor powered by Google Gemma 3 via Ollama",
+  "author": "Annika Mae Pasaje",
+  "version": "1.0.0"
+}
