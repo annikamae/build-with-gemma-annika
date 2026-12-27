@@ -14,6 +14,10 @@
             --inner-glow: rgba(139, 92, 246, 0.12);
             --specular-border: rgba(139, 92, 246, 0.25);
             --canvas-bg: #0d0b15;
+            --severity-emerald: #10b981;
+            --severity-cyan: #22d3ee;
+            --severity-amber: #f59e0b;
+            --severity-crimson: #ef4444;
         }
 
         @media (prefers-color-scheme: dark) {
@@ -24,6 +28,7 @@
 
         body {
             font-family: 'Inter', sans-serif;
+            font-size: 16px;
             background:
                 radial-gradient(circle at 12% 20%, rgba(139, 92, 246, 0.10) 0%, transparent 35%),
                 radial-gradient(circle at 88% 15%, rgba(34, 211, 238, 0.08) 0%, transparent 35%),
@@ -34,10 +39,13 @@
             color: #e5e7eb;
             overflow-x: hidden;
             selection: bg-purple-500 selection:text-white;
+            line-height: 1.6;
         }
 
         code, pre {
             font-family: 'JetBrains Mono', monospace;
+            font-size: 14.5px;
+            line-height: 1.6;
         }
 
         /* Ambient animated orbs */
@@ -61,9 +69,9 @@
         }
 
         /* Custom scrollbar */
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: #0a090f; }
-        ::-webkit-scrollbar-thumb { background: #4c1d95; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb { background: #4c1d95; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: #7c3aed; }
 
         /* Particle canvas */
@@ -107,7 +115,7 @@
             transform-style: preserve-3d;
         }
         .glass-hover:hover {
-            transform: rotateX(3deg) rotateY(-3deg) scale(1.015);
+            transform: rotateX(2deg) rotateY(-2deg) scale(1.01);
             border-color: rgba(139, 92, 246, 0.45);
             box-shadow: 0 0 40px -10px rgba(139, 92, 246, 0.35),
                         0 24px 48px -12px rgba(0, 0, 0, 0.5);
@@ -126,8 +134,8 @@
 
         /* Risk score gauge */
         .risk-gauge {
-            width: 100px;
-            height: 100px;
+            width: 120px;
+            height: 120px;
             border-radius: 50%;
             background: conic-gradient(
                 var(--risk-color, #10b981) var(--risk-percent, 0%),
@@ -145,14 +153,14 @@
         .risk-gauge .gauge-value {
             position: relative;
             z-index: 2;
-            font-size: 1.25rem;
+            font-size: 1.5rem;
             text-shadow: 0 0 12px var(--risk-glow);
         }
 
         .risk-gauge::after {
             content: "";
             position: absolute;
-            inset: 4px;
+            inset: 6px;
             border-radius: 50%;
             background: #0a090f;
         }
@@ -162,6 +170,80 @@
         .sev-cyan { color: var(--severity-cyan); border-color: rgba(34, 211, 238, 0.3); background: rgba(34, 211, 238, 0.08); }
         .sev-amber { color: var(--severity-amber); border-color: rgba(245, 158, 11, 0.3); background: rgba(245, 158, 11, 0.08); }
         .sev-crimson { color: var(--severity-crimson); border-color: rgba(239, 68, 68, 0.3); background: rgba(239, 68, 68, 0.08); }
+
+        /* Severity grouping */
+        .severity-group {
+            margin-bottom: 2rem;
+        }
+        .severity-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .severity-header h4 {
+            font-size: 0.875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        /* Code Preview Styles */
+        .code-preview-container {
+            display: flex;
+            background: rgba(15, 14, 20, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 0.75rem;
+            overflow: hidden;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .line-numbers {
+            padding: 1rem 0.75rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: right;
+            color: #4b5563;
+            user-select: none;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+        }
+        .code-display {
+            padding: 1rem;
+            margin: 0;
+            flex: 1;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .flagged-line {
+            background: rgba(239, 68, 68, 0.15);
+            display: block;
+            margin: 0 -1rem;
+            padding: 0 1rem;
+            border-left: 2px solid #ef4444;
+        }
+
+        /* Debugging section styles */
+        .debug-section {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        .debug-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #9ca3af;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
 
         /* Scanner overlay */
         .scan-overlay {
@@ -259,6 +341,13 @@
             .glass-hover:hover { transform: none; }
             .scan-overlay { animation: none; }
         }
+
+        /* Layout Grid Tweaks */
+        @media (min-width: 1024px) {
+            .container {
+                max-width: 1400px;
+            }
+        }
     </style>
 </head>
 <body class="bg-obsidian-dark text-gray-100 min-h-screen relative overflow-x-hidden">
@@ -332,12 +421,28 @@
                     </div>
                     <span class="text-xs text-gray-500 font-mono" id="char-count">0 chars</span>
                 </div>
-                <textarea id="codeInput" rows="14" class="res-textarea w-full bg-obsidian-50/40 border border-white/10 rounded-xl p-4 text-gray-300 focus-ring focus:border-purple-500/50 focus:bg-obsidian-100/60 transition-all resize-y font-mono text-sm leading-relaxed placeholder-gray-600" placeholder="Paste code here…"></textarea>
+                <textarea id="codeInput" rows="10" oninput="updateCodePreview()" class="res-textarea w-full bg-obsidian-50/40 border border-white/10 rounded-xl p-4 text-gray-300 focus-ring focus:border-purple-500/50 focus:bg-obsidian-100/60 transition-all resize-y font-mono text-sm leading-relaxed placeholder-gray-600" placeholder="Paste code here…"></textarea>
                 <div class="flex items-center gap-3">
                     <button onclick="runSecurityAudit()" id="scanBtn" class="flex-1 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-semibold py-3 px-6 rounded-xl shadow-lg shadow-purple-900/40 transition-all focus-ring active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed">
                         Run Security Audit
                     </button>
                     <button onclick="clearResults()" class="text-xs text-gray-400 hover:text-white px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 transition-all focus-ring">Clear</button>
+                </div>
+            </div>
+
+            <!-- Code Snippet Preview Panel -->
+            <div class="glass-panel rounded-2xl p-5 md:p-6 flex flex-col gap-3 inner-glow glass-hover">
+                <div class="flex items-center justify-between">
+                    <h4 class="text-xs font-semibold text-gray-400 uppercase tracking-widest flex items-center gap-2">
+                        <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                        Code Snippet Preview
+                    </h4>
+                    <span class="text-[10px] bg-purple-500/10 border border-purple-500/20 text-purple-300 px-2 py-0.5 rounded-full font-mono" id="previewLineCount">0 lines</span>
+                </div>
+
+                <div class="code-preview-container">
+                    <div class="line-numbers" id="lineNumbers">1</div>
+                    <pre class="code-display" id="codeDisplay"><code class="text-gray-400">// Code preview with flagged lines will appear here...</code></pre>
                 </div>
             </div>
 
@@ -565,6 +670,7 @@
                     btn.disabled = false;
                     btn.innerHTML = 'Run Security Audit';
                     renderResults(data);
+                    updateCodePreview(); // Sync highlighting
                     refreshHistory();
                 }, 400);
             } catch (err) {
@@ -576,6 +682,49 @@
             }
         }
 
+        function updateCodePreview() {
+            const code = document.getElementById('codeInput').value;
+            const display = document.getElementById('codeDisplay');
+            const lineNums = document.getElementById('lineNumbers');
+            const previewLineCount = document.getElementById('previewLineCount');
+
+            if (!code) {
+                display.innerHTML = '<code class="text-gray-400">// Code preview with flagged lines will appear here...</code>';
+                lineNums.innerHTML = '1';
+                previewLineCount.textContent = '0 lines';
+                return;
+            }
+
+            const lines = code.split('\n');
+            previewLineCount.textContent = `${lines.length} lines`;
+
+            // Generate line numbers
+            lineNums.innerHTML = lines.map((_, i) => i + 1).join('<br>');
+
+            // Highlight flagged lines if we have results
+            const flaggedLines = new Set();
+            if (currentResults && currentResults.vulnerabilities) {
+                currentResults.vulnerabilities.forEach(v => {
+                    if (v.line) flaggedLines.add(v.line - 1); // 0-indexed
+                    // Fallback: try to find the line by matching code snippet if line not provided
+                    else if (v.code_snippet) {
+                        const idx = lines.findIndex(l => l.includes(v.code_snippet.trim().split('\n')[0]));
+                        if (idx !== -1) flaggedLines.add(idx);
+                    }
+                });
+            }
+
+            const highlightedContent = lines.map((line, i) => {
+                const escapedLine = escapeHtml(line) || ' ';
+                if (flaggedLines.has(i)) {
+                    return `<span class="flagged-line">${escapedLine}</span>`;
+                }
+                return escapedLine;
+            }).join('\n');
+
+            display.innerHTML = `<code>${highlightedContent}</code>`;
+        }
+
         async function scanGitDiff() {
             try {
                 const res = await fetch('/api/scan-git');
@@ -584,6 +733,7 @@
                 currentResults = data;
                 document.getElementById('codeInput').value = data.staged_diff || '';
                 renderResults(data);
+                updateCodePreview();
             } catch (err) {
                 alert('Git scan unavailable: ' + err.message);
             }
@@ -624,10 +774,11 @@
             scoreText.textContent = score;
             label.textContent = riskLabelText;
 
-            const vulns = (data.vulnerabilities || []).filter(v => currentSeverity === 'all' || v.severity === currentSeverity);
+            const allVulns = (data.vulnerabilities || []);
+            const filteredVulns = allVulns.filter(v => currentSeverity === 'all' || v.severity === currentSeverity);
 
             results.innerHTML = '';
-            if (vulns.length === 0) {
+            if (filteredVulns.length === 0) {
                 results.classList.add('hidden');
                 empty.classList.remove('hidden');
                 return;
@@ -635,45 +786,70 @@
             empty.classList.add('hidden');
             results.classList.remove('hidden');
 
-            vulns.forEach((v, i) => {
-                const s = sevColors[v.severity] || sevColors.low;
-                const el = document.createElement('div');
-                el.className = 'glass-panel rounded-xl p-4 md:p-5 flex flex-col md:flex-row gap-4 inner-glow glass-hover border-l-4 border-l-transparent';
-                el.style.borderLeftColor = s.border;
-                el.style.animation = 'fadeUp 0.5s ease-out forwards';
-                el.style.animationDelay = (i * 0.08) + 's';
-                el.style.opacity = '0';
+            // Group by severity
+            const groups = {
+                critical: filteredVulns.filter(v => v.severity === 'critical'),
+                high:     filteredVulns.filter(v => v.severity === 'high'),
+                medium:   filteredVulns.filter(v => v.severity === 'medium'),
+                low:      filteredVulns.filter(v => v.severity === 'low'),
+            };
 
-                el.innerHTML = `
-                    <div class="flex-1 min-w-0">
-                        <div class="flex items-center gap-2 mb-1">
-                            <span class="px-2 py-0.5 rounded text-xs font-bold border" style="color:${s.color};border-color:${s.border};background:${s.bg}">${v.severity.toUpperCase()}</span>
-                            <span class="text-xs text-gray-500 font-mono">${v.type || 'issue'}</span>
-                        </div>
-                        <div class="text-sm text-gray-200 leading-relaxed mb-3">${v.description || ''}</div>
-                        ${v.code_snippet ? `
-                            <div class="mb-3">
-                                <div class="text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-1">Vulnerable code</div>
-                                <pre class="bg-obsidian-50/40 border border-white/10 rounded-lg p-3 overflow-x-auto text-xs text-gray-300 font-mono leading-relaxed"><code>${escapeHtml(v.code_snippet)}</code></pre>
-                            </div>
-                        ` : ''}
-                        ${v.fix ? `
-                            <div class="mb-3">
-                                <div class="text-[10px] font-semibold text-emerald-400 uppercase tracking-wider mb-1">Suggested fix</div>
-                                <pre class="bg-green-950/20 border border-emerald-500/20 rounded-lg p-3 overflow-x-auto text-xs text-emerald-200 font-mono leading-relaxed"><code>${escapeHtml(v.fix)}</code></pre>
-                            </div>
-                        ` : ''}
+            const severities = ['critical', 'high', 'medium', 'low'];
+
+            severities.forEach(sev => {
+                const groupVulns = groups[sev];
+                if (groupVulns.length === 0) return;
+
+                const s = sevColors[sev] || sevColors.low;
+                const groupSection = document.createElement('div');
+                groupSection.className = 'severity-group fade-up';
+
+                groupSection.innerHTML = `
+                    <div class="severity-header">
+                        <span class="w-2 h-2 rounded-full" style="background:${s.color}"></span>
+                        <h4 style="color:${s.color}">${sev} Findings (${groupVulns.length})</h4>
                     </div>
-                    <div class="flex items-end gap-2 md:ml-4 shrink-0">
-                        ${v.fix ? `
-                            <button onclick="copyFix(this, ${JSON.stringify(v.fix).replace(/"/g, '&quot;')})" class="copy-btn p-2 rounded-lg bg-white/5 border border-white/10 text-gray-300 hover:bg-purple-500/20 hover:text-purple-300 hover:border-purple-500/40 transition-all focus-ring touch-min" title="Copy fix">
-                                <svg class="copy-text w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
-                                <svg class="copy-check w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-                            </button>
-                        ` : ''}
+                    <div class="flex flex-col gap-4">
+                        ${groupVulns.map((v, i) => `
+                            <div class="glass-panel rounded-xl p-5 md:p-6 flex flex-col md:flex-row gap-5 inner-glow glass-hover border-l-4 border-l-transparent" style="border-left-color:${s.border}">
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center gap-3 mb-2">
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold border uppercase" style="color:${s.color};border-color:${s.border};background:${s.bg}">${v.severity}</span>
+                                        <span class="text-xs text-gray-500 font-mono tracking-wider">${v.type || 'vulnerability'}</span>
+                                    </div>
+                                    <h5 class="text-lg font-bold text-gray-100 mb-2">${v.title || (v.type ? v.type.replace(/_/g, ' ') : 'Security Issue')}</h5>
+                                    <div class="text-[15px] text-gray-300 leading-relaxed mb-4">${v.description || ''}</div>
+
+                                    <div class="debug-section">
+                                        <div class="debug-title">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                                            How to Debug It
+                                        </div>
+                                        <div class="text-sm text-gray-400 mb-3">
+                                            ${v.debug_steps || `Review the logic near ${v.code_snippet ? 'the flagged snippet' : 'this section'}. Ensure inputs are validated and sanitized before use.`}
+                                        </div>
+
+                                        ${v.fix ? `
+                                            <div class="mt-4">
+                                                <div class="flex items-center justify-between mb-2">
+                                                    <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-widest">Recommended Patched Snippet</span>
+                                                    <button onclick="copyFix(this, ${JSON.stringify(v.fix).replace(/"/g, '&quot;')})" class="copy-btn flex items-center gap-1.5 px-2 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-[10px] text-emerald-400 hover:bg-emerald-500/20 transition-all">
+                                                        <svg class="copy-text w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+                                                        <span class="copy-text">Copy Fix</span>
+                                                        <svg class="copy-check w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                                        <span class="copy-check">Copied!</span>
+                                                    </button>
+                                                </div>
+                                                <pre class="bg-black/40 border border-white/5 rounded-lg p-4 overflow-x-auto text-[13.5px] text-emerald-200/90 font-mono leading-relaxed"><code>${escapeHtml(v.fix)}</code></pre>
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
                     </div>
                 `;
-                results.appendChild(el);
+                results.appendChild(groupSection);
             });
         }
 
