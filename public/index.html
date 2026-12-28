@@ -493,64 +493,64 @@
     <main class="relative z-10 w-full px-3 py-4 sm:px-6 lg:px-8 max-w-5xl mx-auto space-y-16 min-h-[100vh] pb-40">
 
         <!-- Section 1: Scanner -->
-        <section class="scroll-reveal stagger-1 fade-up" id="scanner-section">
-            <div class="glass-panel rounded-2xl p-6 md:p-8 flex flex-col gap-5 inner-glow glass-hover shadow-2xl">
-                <div class="flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-2">
-                        <div class="w-8 h-8 rounded-lg bg-purple-500/20 border border-purple-500/30 flex items-center justify-center">
-                            <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <section class="scroll-reveal stagger-1 fade-up space-y-8" id="scanner-section">
+            <div class="glass-panel rounded-3xl p-8 md:p-10 flex flex-col gap-6 inner-glow glass-hover shadow-2xl">
+                <div class="flex items-center justify-between gap-3 mb-2">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center">
+                            <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
                             </svg>
                         </div>
-                        <h3 class="font-bold text-gray-100 tracking-tight text-lg">Code to Audit</h3>
+                        <h3 class="font-bold text-gray-100 tracking-tight text-xl">Code to Audit</h3>
                     </div>
-                    <span class="text-sm text-gray-400 font-mono" id="char-count">0 chars</span>
+                    <span class="text-base text-gray-400 font-mono" id="char-count">0 chars</span>
                 </div>
-                <textarea id="codeInput" rows="12" oninput="updateCodePreview()" class="res-textarea w-full bg-obsidian-50/40 border border-white/10 rounded-xl p-6 text-gray-300 focus-ring focus:border-purple-500/50 focus:bg-obsidian-100/60 transition-all resize-y font-mono text-lg leading-relaxed placeholder-gray-600" placeholder="Paste code here…"></textarea>
-                <div class="flex items-center gap-4">
-                    <button onclick="runSecurityAudit()" id="scanBtn" class="flex-1 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold py-5 px-10 rounded-xl shadow-lg shadow-purple-900/40 transition-all focus-ring active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed text-lg">
+                <textarea id="codeInput" rows="12" oninput="updateCodePreview()" class="res-textarea w-full bg-obsidian-50/40 border border-white/10 rounded-2xl p-6 text-gray-300 focus-ring focus:border-purple-500/50 focus:bg-obsidian-100/60 transition-all resize-y font-mono text-lg leading-relaxed placeholder-gray-600 mb-2" placeholder="Paste code here…"></textarea>
+                <div class="flex items-center gap-6 pt-2">
+                    <button onclick="runSecurityAudit()" id="scanBtn" class="flex-1 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold py-5 px-10 rounded-2xl shadow-lg shadow-purple-900/40 transition-all focus-ring active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed text-lg">
                         Run Security Audit
                     </button>
-                    <button onclick="clearResults()" class="text-sm text-gray-400 hover:text-white px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 transition-all focus-ring">Clear</button>
+                    <button onclick="clearResults()" class="text-base text-gray-400 hover:text-white px-6 py-4 rounded-xl bg-white/5 hover:bg-white/10 transition-all focus-ring">Clear</button>
                 </div>
             </div>
 
             <!-- Scan status / scanner card -->
-            <div id="scanStatus" class="glass-panel rounded-2xl p-6 md:p-8 flex flex-col gap-3 hidden inner-glow glass-hover">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center">
-                        <svg class="w-5 h-5 text-indigo-400 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div id="scanStatus" class="glass-panel rounded-3xl p-8 md:p-10 flex flex-col gap-5 hidden inner-glow glass-hover">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center">
+                        <svg class="w-6 h-6 text-indigo-400 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                         </svg>
                     </div>
                     <div>
-                        <h4 class="font-semibold text-gray-100">Scanning with Gemma</h4>
-                        <p class="text-xs text-indigo-300" id="scanDetail">Analyzing for vulnerabilities…</p>
+                        <h4 class="font-semibold text-gray-100 text-lg">Scanning with Gemma</h4>
+                        <p class="text-sm text-indigo-300" id="scanDetail">Analyzing for vulnerabilities…</p>
                     </div>
                 </div>
-                <div class="w-full bg-obsidian-50/40 rounded-full h-2 overflow-hidden border border-white/10">
+                <div class="w-full bg-obsidian-50/40 rounded-full h-3 overflow-hidden border border-white/10 my-2">
                     <div id="scanBar" class="h-full bg-gradient-to-r from-purple-500 to-indigo-500 w-0 transition-all duration-300 ease-out"></div>
                 </div>
-                <div class="flex items-center gap-2 pt-1">
-                    <div class="w-2 h-2 rounded-full bg-purple-500 animate-pulse"></div>
-                    <span class="text-xs text-gray-500 font-mono">Scanning…</span>
+                <div class="flex items-center gap-3 pt-2">
+                    <div class="w-2.5 h-2.5 rounded-full bg-purple-500 animate-pulse"></div>
+                    <span class="text-sm text-gray-400 font-mono">Scanning in progress…</span>
                 </div>
             </div>
         </section>
 
         <!-- Section 2: Code Preview -->
-        <section class="scroll-reveal stagger-2 fade-up" id="preview-section">
+        <section class="scroll-reveal stagger-2 fade-up space-y-8" id="preview-section">
             <!-- Code Snippet Preview Panel -->
-            <div class="glass-panel rounded-2xl p-6 md:p-8 flex flex-col gap-4 inner-glow glass-hover">
-                <div class="flex items-center justify-between">
-                    <h4 class="text-base font-bold text-gray-400 uppercase tracking-widest flex items-center gap-2">
-                        <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+            <div class="glass-panel rounded-3xl p-8 md:p-10 flex flex-col gap-6 inner-glow glass-hover">
+                <div class="flex items-center justify-between mb-2">
+                    <h4 class="text-base font-bold text-gray-400 uppercase tracking-widest flex items-center gap-3">
+                        <svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
                         Code Snippet Preview
                     </h4>
-                    <span class="text-sm bg-purple-500/10 border border-purple-500/20 text-purple-300 px-3 py-1 rounded-full font-mono" id="previewLineCount">0 lines</span>
+                    <span class="text-base bg-purple-500/10 border border-purple-500/20 text-purple-300 px-4 py-1.5 rounded-full font-mono" id="previewLineCount">0 lines</span>
                 </div>
 
-                <div class="code-preview-container">
+                <div class="code-preview-container mt-2">
                     <div class="line-numbers" id="lineNumbers">1</div>
                     <pre class="code-display" id="codeDisplay"><code class="text-gray-400">// Code preview with flagged lines will appear here...</code></pre>
                 </div>
@@ -558,77 +558,78 @@
         </section>
 
         <!-- Section 3: Findings -->
-        <section class="scroll-reveal stagger-3 fade-up" id="findings-section">
+        <section class="scroll-reveal stagger-3 fade-up space-y-8" id="findings-section">
             <!-- Risk score gauge card -->
-            <div class="glass-panel rounded-2xl p-6 md:p-8 flex flex-col items-center gap-6 inner-glow glass-hover">
-                <h3 class="text-lg font-bold text-gray-400 uppercase tracking-widest">Risk Analysis</h3>
-                <div class="flex flex-col md:flex-row items-center gap-8 w-full justify-center">
+            <div class="glass-panel rounded-3xl p-8 md:p-10 flex flex-col items-center gap-8 inner-glow glass-hover">
+                <h3 class="text-xl font-bold text-gray-400 uppercase tracking-widest">Risk Analysis</h3>
+                <div class="flex flex-col md:flex-row items-center gap-10 w-full justify-center">
                     <div class="relative shrink-0">
                         <div class="risk-gauge" id="riskGauge" style="--risk-percent: 0%; --risk-color: var(--severity-emerald); --risk-glow: rgba(16, 185, 129, 0.35);">
-                            <span class="gauge-value" id="riskScoreText" style="font-size: 1.9rem;">0</span>
+                            <span class="gauge-value" id="riskScoreText" style="font-size: 2.2rem;">0</span>
                         </div>
                     </div>
-                    <div class="flex flex-col items-center md:items-start text-center md:text-left gap-3">
-                        <p class="text-3xl font-bold text-gray-100" id="riskLabel">Minimal risk</p>
-                        <p class="text-lg text-gray-400 max-w-xs">Based on detected vulnerabilities and their severity.</p>
-                        <div id="remediationSummary" class="hidden mt-3 p-4 rounded-lg bg-white/5 border border-white/10 w-full">
-                            <p class="text-sm font-bold text-purple-400 uppercase tracking-widest mb-1 flex items-center gap-2">
+                    <div class="flex flex-col items-center md:items-start text-center md:text-left gap-4">
+                        <p class="text-4xl font-bold text-gray-100" id="riskLabel">Minimal risk</p>
+                        <p class="text-lg text-gray-400 max-w-sm">Based on detected vulnerabilities and their severity.</p>
+                        <div id="remediationSummary" class="hidden mt-4 p-5 rounded-2xl bg-white/5 border border-white/10 w-full">
+                            <p class="text-sm font-bold text-purple-400 uppercase tracking-widest mb-2 flex items-center gap-2">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
                                 Primary Fix Method
                             </p>
-                            <p id="remediationText" class="text-lg text-gray-300 leading-snug">No critical issues detected. Follow security best practices during development.</p>
+                            <p id="remediationText" class="text-lg text-gray-300 leading-relaxed">No critical issues detected. Follow security best practices during development.</p>
                         </div>
                     </div>
                 </div>
             </div>
 
             <!-- Severity filter pills -->
-            <div class="glass-panel rounded-2xl p-5 md:p-6 flex items-center gap-3 inner-glow glass-hover">
-                <span class="text-sm font-semibold text-gray-400 uppercase tracking-wider shrink-0">Filter by severity</span>
-                <div class="flex flex-wrap gap-2 overflow-x-auto pb-1" id="sevFilters">
-                    <button onclick="setSeverityFilter('all')" class="sev-filter-btn active px-4 py-2 rounded-lg text-sm font-medium bg-white/10 border border-white/10 text-gray-300 hover:bg-white/20 transition-all focus-ring shrink-0">All</button>
-                    <button onclick="setSeverityFilter('critical')" class="sev-filter-btn sev-crimson px-4 py-2 rounded-lg text-sm font-medium hover:bg-crimson/10 hover:border-crimson/40 transition-all focus-ring shrink-0">Critical</button>
-                    <button onclick="setSeverityFilter('high')" class="sev-filter-btn sev-amber px-4 py-2 rounded-lg text-sm font-medium hover:bg-amber/10 hover:border-amber/40 transition-all focus-ring shrink-0">High</button>
-                    <button onclick="setSeverityFilter('medium')" class="sev-filter-btn sev-cyan px-4 py-2 rounded-lg text-sm font-medium hover:bg-cyan/10 hover:border-cyan/40 transition-all focus-ring shrink-0">Medium</button>
-                    <button onclick="setSeverityFilter('low')" class="sev-filter-btn sev-emerald px-4 py-2 rounded-lg text-sm font-medium hover:bg-emerald/10 hover:border-emerald/40 transition-all focus-ring shrink-0">Low</button>
+            <div class="glass-panel rounded-3xl p-6 md:p-8 flex items-center gap-4 inner-glow glass-hover">
+                <span class="text-base font-semibold text-gray-400 uppercase tracking-wider shrink-0">Filter by severity</span>
+                <div class="flex flex-wrap gap-3 overflow-x-auto pb-1" id="sevFilters">
+                    <button onclick="setSeverityFilter('all')" class="sev-filter-btn active px-5 py-2.5 rounded-xl text-base font-medium bg-white/10 border border-white/10 text-gray-300 hover:bg-white/20 transition-all focus-ring shrink-0">All</button>
+                    <button onclick="setSeverityFilter('critical')" class="sev-filter-btn sev-crimson px-5 py-2.5 rounded-xl text-base font-medium hover:bg-crimson/10 hover:border-crimson/40 transition-all focus-ring shrink-0">Critical</button>
+                    <button onclick="setSeverityFilter('high')" class="sev-filter-btn sev-amber px-5 py-2.5 rounded-xl text-base font-medium hover:bg-amber/10 hover:border-amber/40 transition-all focus-ring shrink-0">High</button>
+                    <button onclick="setSeverityFilter('medium')" class="sev-filter-btn sev-cyan px-5 py-2.5 rounded-xl text-base font-medium hover:bg-cyan/10 hover:border-cyan/40 transition-all focus-ring shrink-0">Medium</button>
+                    <button onclick="setSeverityFilter('low')" class="sev-filter-btn sev-emerald px-5 py-2.5 rounded-xl text-base font-medium hover:bg-emerald/10 hover:border-emerald/40 transition-all focus-ring shrink-0">Low</button>
                 </div>
             </div>
 
             <!-- Vulnerabilities list -->
-            <div id="resultsContainer" class="flex-1 flex flex-col gap-5">
+            <div id="resultsContainer" class="flex-1 flex flex-col gap-6">
                 <!-- results injected here -->
             </div>
-            <div id="emptyState" class="hidden flex-col items-center justify-center py-16 text-center">
-                <div class="w-20 h-20 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mb-5">
-                    <svg class="w-10 h-10 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div id="emptyState" class="hidden flex-col items-center justify-center py-20 text-center">
+                <div class="w-24 h-24 rounded-3xl bg-white/5 border border-white/10 flex items-center justify-center mb-6">
+                    <svg class="w-12 h-12 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                     </svg>
                 </div>
-                <h4 class="text-xl font-semibold text-gray-100">No vulnerabilities found</h4>
-                <p class="text-gray-400 text-base mt-1">Your code looks clean. Run an audit to confirm.</p>
+                <h4 class="text-2xl font-semibold text-gray-100">No vulnerabilities found</h4>
+                <p class="text-gray-400 text-lg mt-2">Your code looks clean. Run an audit to confirm.</p>
             </div>
         </section>
 
         <!-- Section 4: History -->
-        <section class="scroll-reveal stagger-4 fade-up" id="history-section">
+        <section class="scroll-reveal stagger-4 fade-up space-y-8" id="history-section">
             <!-- Recent Scans / History -->
-            <div class="glass-panel rounded-2xl p-6 md:p-8 flex flex-col gap-5 inner-glow glass-hover">
-                <div class="flex items-center justify-between gap-3">
-                    <h3 class="text-lg font-semibold text-gray-100">Recent Scans</h3>
-                    <div class="flex items-center gap-2">
-                        <button onclick="refreshHistory()" class="text-sm text-gray-400 hover:text-white px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 transition-all focus-ring">
+            <div class="glass-panel rounded-3xl p-8 md:p-10 flex flex-col gap-6 inner-glow glass-hover">
+                <div class="flex items-center justify-between gap-3 mb-2">
+                    <h3 class="text-xl font-semibold text-gray-100">Recent Scans</h3>
+                    <div class="flex items-center gap-3">
+                        <button onclick="refreshHistory()" class="text-sm text-gray-400 hover:text-white px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 transition-all focus-ring flex items-center gap-2">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                            Refresh
                         </button>
                     </div>
                 </div>
-                <div id="historyList" class="flex flex-col gap-3 min-h-[120px]">
-                    <div class="text-center py-6 text-gray-500 text-base">Loading scan history…</div>
+                <div id="historyList" class="flex flex-col gap-4 min-h-[140px]">
+                    <div class="text-center py-8 text-gray-500 text-lg">Loading scan history…</div>
                 </div>
-                <div id="historyEmpty" class="hidden text-center py-6">
-                    <div class="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-3">
-                        <svg class="w-6 h-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                <div id="historyEmpty" class="hidden text-center py-8">
+                    <div class="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                     </div>
-                    <p class="text-gray-400 text-base">No recent scans</p>
+                    <p class="text-gray-400 text-lg">No recent scans</p>
                 </div>
             </div>
         </section>
