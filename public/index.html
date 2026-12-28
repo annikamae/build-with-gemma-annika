@@ -28,7 +28,7 @@
 
         body {
             font-family: 'Inter', sans-serif;
-            font-size: 16px;
+            font-size: 18px;
             background:
                 radial-gradient(circle at 12% 20%, rgba(139, 92, 246, 0.10) 0%, transparent 35%),
                 radial-gradient(circle at 88% 15%, rgba(34, 211, 238, 0.08) 0%, transparent 35%),
@@ -39,13 +39,13 @@
             color: #e5e7eb;
             overflow-x: hidden;
             selection: bg-purple-500 selection:text-white;
-            line-height: 1.6;
+            line-height: 1.7;
         }
 
         code, pre {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 14.5px;
-            line-height: 1.6;
+            font-size: 16px;
+            line-height: 1.7;
         }
 
         /* Ambient animated orbs */
@@ -345,7 +345,9 @@
         /* Layout Grid Tweaks */
         @media (min-width: 1024px) {
             .container {
-                max-width: 1400px;
+                max-width: 100%;
+                padding-left: 1rem;
+                padding-right: 1rem;
             }
         }
     </style>
@@ -362,7 +364,7 @@
     <canvas id="particle-canvas"></canvas>
 
     <!-- Top Navigation / Header -->
-    <header class="relative z-10 border-b border-white/10 bg-obsidian-dark/80 backdrop-blur-2xl flex items-center justify-between flex-wrap gap-3 px-4 py-3 md:px-6">
+    <header class="relative z-10 border-b border-white/10 bg-obsidian-dark/80 backdrop-blur-2xl flex items-center justify-between flex-wrap gap-3 px-3 py-3 md:px-5 w-full">
         <div class="flex items-center space-x-2 flex-wrap gap-2">
             <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-purple-600 via-indigo-500 to-fuchsia-500 p-[2px] flex items-center justify-center glow-purple animate-float">
                 <div class="w-full h-full bg-obsidian-dark rounded-[10px] flex items-center justify-center">
@@ -404,7 +406,7 @@
     </header>
 
     <!-- Main Workspace (Split View) -->
-    <main class="relative z-10 flex-1 container mx-auto px-4 py-4 sm:px-6 lg:px-8 max-w-7xl grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6">
+    <main class="relative z-10 flex-1 w-full px-2 py-4 sm:px-3 lg:px-4 grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6">
 
         <!-- Left: Input & Controls -->
         <section class="lg:col-span-5 flex flex-col gap-4 fade-up" style="animation-delay: 0.1s;">
