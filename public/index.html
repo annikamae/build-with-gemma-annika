@@ -351,6 +351,91 @@
             }
         }
     </style>
+    <style>
+        /* Intro Animation Overlay */
+        #intro-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: #0a090f;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+        #intro-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+        .intro-logo {
+            font-size: 3.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #a855f7, #6366f1, #22d3ee);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 1rem;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: introFadeUp 1s ease forwards;
+        }
+        .intro-subtitle {
+            font-size: 1.25rem;
+            color: #9ca3af;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: introFadeUp 1s ease 0.3s forwards;
+        }
+        .intro-loader {
+            margin-top: 2rem;
+            width: 200px;
+            height: 3px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px;
+            overflow: hidden;
+            opacity: 0;
+            animation: introFadeUp 0.5s ease 0.8s forwards;
+        }
+        .intro-loader-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #a855f7, #22d3ee);
+            animation: introLoad 4.5s ease forwards;
+        }
+        @keyframes introFadeUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes introLoad {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        /* Nav Bar */
+        .nav-link {
+            position: relative;
+            padding: 0.5rem 1rem;
+            color: #9ca3af;
+            transition: color 0.3s ease;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #fff;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: #a855f7;
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+        .nav-link:hover::after, .nav-link.active::after {
+            width: 80%;
+        }
+    </style>
 </head>
 <body class="bg-obsidian-dark text-gray-100 min-h-screen relative overflow-x-hidden">
 
@@ -363,8 +448,15 @@
     <!-- Background Particle Canvas -->
     <canvas id="particle-canvas"></canvas>
 
+    <!-- Intro Overlay -->
+    <div id="intro-overlay">
+        <div class="intro-logo">CodeGuard</div>
+        <div class="intro-subtitle">AI Security Auditor</div>
+        <div class="intro-loader"><div class="intro-loader-bar"></div></div>
+    </div>
+
     <!-- Top Navigation / Header -->
-    <header class="relative z-10 border-b border-white/10 bg-obsidian-dark/80 backdrop-blur-2xl flex items-center justify-between flex-wrap gap-3 px-3 py-3 md:px-5 w-full">
+    <header class="relative z-10 border-b border-white/10 bg-obsidian-dark/80 backdrop-blur-2xl flex flex-col md:flex-row items-center justify-between flex-wrap gap-3 px-3 py-3 md:px-5 w-full">
         <div class="flex items-center space-x-2 flex-wrap gap-2">
             <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-purple-600 via-indigo-500 to-fuchsia-500 p-[2px] flex items-center justify-center glow-purple animate-float">
                 <div class="w-full h-full bg-obsidian-dark rounded-[10px] flex items-center justify-center">
@@ -380,6 +472,14 @@
                 <p class="text-[10px] font-medium text-gray-400 uppercase tracking-widest">Air-Gapped Security Engine</p>
             </div>
         </div>
+
+        <!-- Navigation Links -->
+        <nav class="flex items-center gap-2 md:gap-4 overflow-x-auto py-2 md:py-0">
+            <a href="#scanner" class="nav-link active text-sm font-medium whitespace-nowrap">Scanner</a>
+            <a href="#preview" class="nav-link text-sm font-medium whitespace-nowrap">Code Preview</a>
+            <a href="#results" class="nav-link text-sm font-medium whitespace-nowrap">Findings</a>
+            <a href="#history" class="nav-link text-sm font-medium whitespace-nowrap">History</a>
+        </nav>
 
         <div class="flex items-center space-x-3 flex-wrap gap-2">
             <div class="hidden sm:flex items-center space-x-3 text-xs bg-obsidian-200/60 border border-white/10 px-3 py-1.5 rounded-lg backdrop-blur-sm">
@@ -1040,6 +1140,12 @@ escapeHtml = (unsafe) => {
                 .replace(/"/g, "&quot;")
                 .replace(/'/g, "&#039;");
         };
+
+        // Hide intro overlay after 5 seconds
+        setTimeout(() => {
+            const overlay = document.getElementById('intro-overlay');
+            if (overlay) overlay.classList.add('hidden');
+        }, 5000);
 
         // Initialize Supabase status badge and history view on load
         document.addEventListener('DOMContentLoaded', () => {
