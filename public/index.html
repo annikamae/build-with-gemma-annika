@@ -28,7 +28,7 @@
 
         body {
             font-family: 'Inter', sans-serif;
-            font-size: 20px;
+            font-size: 22px;
             background:
                 radial-gradient(circle at 12% 20%, rgba(139, 92, 246, 0.10) 0%, transparent 35%),
                 radial-gradient(circle at 88% 15%, rgba(34, 211, 238, 0.08) 0%, transparent 35%),
@@ -39,14 +39,14 @@
             color: #e5e7eb;
             overflow-x: hidden;
             selection: bg-purple-500 selection:text-white;
-            line-height: 1.8;
+            line-height: 1.85;
             margin: 0;
         }
 
         code, pre {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 18px;
-            line-height: 1.8;
+            font-size: 19px;
+            line-height: 1.85;
         }
 
         /* Ambient animated orbs */
@@ -70,7 +70,7 @@
         }
 
         /* Custom scrollbar */
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
         ::-webkit-scrollbar-track { background: #0a090f; }
         ::-webkit-scrollbar-thumb { background: #4c1d95; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: #7c3aed; }
@@ -112,13 +112,13 @@
 
         /* Hover tilt + glow */
         .glass-hover {
-            transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.4s ease, border-color 0.4s ease;
+            transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.5s ease, border-color 0.5s ease;
             transform-style: preserve-3d;
         }
         .glass-hover:hover {
-            transform: rotateX(2deg) rotateY(-2deg) scale(1.01);
+            transform: rotateX(2deg) rotateY(-2deg) scale(1.02);
             border-color: rgba(139, 92, 246, 0.45);
-            box-shadow: 0 0 40px -10px rgba(139, 92, 246, 0.35),
+            box-shadow: 0 0 50px -10px rgba(139, 92, 246, 0.35),
                         0 24px 48px -12px rgba(0, 0, 0, 0.5);
         }
 
@@ -133,10 +133,25 @@
         }
         .fade-up.force-visible { opacity: 1 !important; animation: none !important; transform: none !important; }
 
+        /* Scroll reveal — fade in when visible, fade out when not */
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .scroll-reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .scroll-reveal.stagger-1 { transition-delay: 0.05s; }
+        .scroll-reveal.stagger-2 { transition-delay: 0.1s; }
+        .scroll-reveal.stagger-3 { transition-delay: 0.15s; }
+        .scroll-reveal.stagger-4 { transition-delay: 0.2s; }
+
         /* Risk score gauge */
         .risk-gauge {
-            width: 120px;
-            height: 120px;
+            width: 140px;
+            height: 140px;
             border-radius: 50%;
             background: conic-gradient(
                 var(--risk-color, #10b981) var(--risk-percent, 0%),
@@ -149,13 +164,17 @@
             font-family: 'JetBrains Mono', monospace;
             font-weight: 700;
             box-shadow: inset 0 0 20px rgba(0,0,0,0.6), 0 0 20px var(--risk-glow, rgba(16,185,129,0.35));
+            transition: transform 0.4s ease;
+        }
+        .risk-gauge:hover {
+            transform: scale(1.05);
         }
 
         .risk-gauge .gauge-value {
             position: relative;
             z-index: 2;
-            font-size: 1.5rem;
-            text-shadow: 0 0 12px var(--risk-glow);
+            font-size: 1.9rem;
+            text-shadow: 0 0 14px var(--risk-glow);
         }
 
         .risk-gauge::after {
@@ -174,7 +193,7 @@
 
         /* Severity grouping */
         .severity-group {
-            margin-bottom: 2rem;
+            margin-bottom: 2.5rem;
         }
         .severity-header {
             display: flex;
@@ -185,7 +204,7 @@
             border-bottom: 1px solid rgba(255,255,255,0.05);
         }
         .severity-header h4 {
-            font-size: 0.875rem;
+            font-size: 1rem;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.1em;
@@ -198,7 +217,7 @@
             border: 1px solid rgba(255, 255, 255, 0.05);
             border-radius: 0.75rem;
             overflow: hidden;
-            max-height: 500px;
+            max-height: 600px;
             overflow-y: auto;
         }
         .line-numbers {
@@ -209,7 +228,7 @@
             color: #4b5563;
             user-select: none;
             font-family: 'JetBrains Mono', monospace;
-            font-size: 13px;
+            font-size: 14px;
         }
         .code-display {
             padding: 1rem;
@@ -231,16 +250,16 @@
             background: rgba(255, 255, 255, 0.02);
             border: 1px solid rgba(255, 255, 255, 0.05);
             border-radius: 0.75rem;
-            padding: 1rem;
-            margin-top: 1rem;
+            padding: 1.25rem;
+            margin-top: 1.25rem;
         }
         .debug-title {
-            font-size: 0.75rem;
+            font-size: 0.875rem;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.05em;
             color: #9ca3af;
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.75rem;
             display: flex;
             align-items: center;
             gap: 0.5rem;
@@ -285,14 +304,12 @@
         }
 
         /* Copy button checkmark */
-        .copy-check {
-            display: none;
-        }
+        .copy-check { display: none; }
         .copy-btn.copied .copy-check { display: inline; }
         .copy-btn.copied .copy-text { display: none; }
 
         /* Touch-friendly minimum size */
-        .touch-min { min-height: 44px; min-width: 44px; }
+        .touch-min { min-height: 48px; min-width: 48px; }
 
         /* Responsive textarea */
         .res-textarea {
@@ -351,8 +368,7 @@
                 padding-right: 1rem;
             }
         }
-    </style>
-    <style>
+
         /* Intro Animation Overlay */
         #intro-overlay {
             position: fixed;
@@ -382,16 +398,16 @@
             animation: introFadeUp 1s ease forwards;
         }
         .intro-subtitle {
-            font-size: 1.25rem;
+            font-size: 1.5rem;
             color: #9ca3af;
             opacity: 0;
             transform: translateY(20px);
             animation: introFadeUp 1s ease 0.3s forwards;
         }
         .intro-loader {
-            margin-top: 2rem;
-            width: 200px;
-            height: 3px;
+            margin-top: 2.5rem;
+            width: 260px;
+            height: 4px;
             background: rgba(255,255,255,0.1);
             border-radius: 2px;
             overflow: hidden;
@@ -410,31 +426,6 @@
         @keyframes introLoad {
             0% { width: 0%; }
             100% { width: 100%; }
-        }
-
-        /* Nav Bar */
-        .nav-link {
-            position: relative;
-            padding: 0.5rem 1rem;
-            color: #9ca3af;
-            transition: color 0.3s ease;
-        }
-        .nav-link:hover, .nav-link.active {
-            color: #fff;
-        }
-        .nav-link::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 50%;
-            width: 0;
-            height: 2px;
-            background: #a855f7;
-            transition: all 0.3s ease;
-            transform: translateX(-50%);
-        }
-        .nav-link:hover::after, .nav-link.active::after {
-            width: 80%;
         }
     </style>
 </head>
@@ -456,8 +447,8 @@
         <div class="intro-loader"><div class="intro-loader-bar"></div></div>
     </div>
 
-    <!-- Top Navigation / Header -->
-    <header class="relative z-10 border-b border-white/10 bg-obsidian-dark/80 backdrop-blur-2xl flex flex-col md:flex-row items-center justify-between flex-wrap gap-2 px-1 py-2 md:px-3 w-full">
+    <!-- Top Header (no navbar — single page) -->
+    <header class="relative z-10 border-b border-white/10 bg-obsidian-dark/80 backdrop-blur-2xl flex flex-col md:flex-row items-center justify-between flex-wrap gap-2 px-1 py-2 md:px-3 w-full sticky top-0">
         <div class="flex items-center space-x-2 flex-wrap gap-1">
             <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-purple-600 via-indigo-500 to-fuchsia-500 p-[3px] flex items-center justify-center glow-purple animate-float">
                 <div class="w-full h-full bg-obsidian-dark rounded-[10px] flex items-center justify-center">
@@ -474,15 +465,7 @@
             </div>
         </div>
 
-        <!-- Navigation Links -->
-        <nav class="flex items-center gap-1 md:gap-2 overflow-x-auto py-1 md:py-0">
-            <button onclick="switchTab('scanner')" id="nav-scanner" class="nav-link active text-sm font-medium whitespace-nowrap px-3 py-1.5 rounded-lg">Scanner</button>
-            <button onclick="switchTab('preview')" id="nav-preview" class="nav-link text-sm font-medium whitespace-nowrap px-3 py-1.5 rounded-lg">Code Preview</button>
-            <button onclick="switchTab('findings')" id="nav-findings" class="nav-link text-sm font-medium whitespace-nowrap px-3 py-1.5 rounded-lg">Findings</button>
-            <button onclick="switchTab('history')" id="nav-history" class="nav-link text-sm font-medium whitespace-nowrap px-3 py-1.5 rounded-lg">History</button>
-        </nav>
-
-        <div class="flex items-center space-x-3 flex-wrap gap-2">
+        <div class="flex items-center space-x-3 flex-wrap gap-2 w-full md:w-auto justify-center md:justify-end">
             <div class="hidden sm:flex items-center space-x-3 text-xs bg-obsidian-200/60 border border-white/10 px-3 py-1.5 rounded-lg backdrop-blur-sm">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                 <span class="text-gray-300">Model: <strong class="text-purple-300">gemma3:4b</strong></span>
@@ -506,27 +489,26 @@
         </div>
     </header>
 
-    <!-- Main Workspace (Tabbed Layout) -->
-    <main class="relative z-10 flex-1 w-full px-1 py-2 sm:px-2 lg:px-2 grid grid-cols-1 lg:grid-cols-12 gap-2 md:gap-4">
+    <!-- Main Workspace (Single Page, Scrollable) -->
+    <main class="relative z-10 w-full px-1 py-2 sm:px-2 lg:px-2 max-w-5xl mx-auto space-y-8 min-h-[100vh] pb-32">
 
-        <!-- Scanner Tab -->
-        <section id="scanner-section" class="lg:col-span-5 flex flex-col gap-4 fade-up">
-            <!-- Code input card -->
-            <div class="glass-panel rounded-2xl p-5 md:p-6 flex flex-col gap-4 inner-glow glass-hover shadow-2xl">
+        <!-- Section 1: Scanner -->
+        <section class="scroll-reveal stagger-1 fade-up" id="scanner-section">
+            <div class="glass-panel rounded-2xl p-6 md:p-8 flex flex-col gap-5 inner-glow glass-hover shadow-2xl">
                 <div class="flex items-center justify-between gap-3">
                     <div class="flex items-center gap-2">
-                        <div class="w-7 h-7 rounded-lg bg-purple-500/20 border border-purple-500/30 flex items-center justify-center">
-                            <svg class="w-3.5 h-3.5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div class="w-8 h-8 rounded-lg bg-purple-500/20 border border-purple-500/30 flex items-center justify-center">
+                            <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
                             </svg>
                         </div>
-                        <h3 class="font-bold text-gray-100 tracking-tight text-base">Code to Audit</h3>
+                        <h3 class="font-bold text-gray-100 tracking-tight text-lg">Code to Audit</h3>
                     </div>
                     <span class="text-sm text-gray-400 font-mono" id="char-count">0 chars</span>
                 </div>
-                <textarea id="codeInput" rows="10" oninput="updateCodePreview()" class="res-textarea w-full bg-obsidian-50/40 border border-white/10 rounded-xl p-5 text-gray-300 focus-ring focus:border-purple-500/50 focus:bg-obsidian-100/60 transition-all resize-y font-mono text-base leading-relaxed placeholder-gray-600" placeholder="Paste code here…"></textarea>
+                <textarea id="codeInput" rows="12" oninput="updateCodePreview()" class="res-textarea w-full bg-obsidian-50/40 border border-white/10 rounded-xl p-6 text-gray-300 focus-ring focus:border-purple-500/50 focus:bg-obsidian-100/60 transition-all resize-y font-mono text-lg leading-relaxed placeholder-gray-600" placeholder="Paste code here…"></textarea>
                 <div class="flex items-center gap-4">
-                    <button onclick="runSecurityAudit()" id="scanBtn" class="flex-1 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold py-4 px-8 rounded-xl shadow-lg shadow-purple-900/40 transition-all focus-ring active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <button onclick="runSecurityAudit()" id="scanBtn" class="flex-1 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold py-5 px-10 rounded-xl shadow-lg shadow-purple-900/40 transition-all focus-ring active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed text-lg">
                         Run Security Audit
                     </button>
                     <button onclick="clearResults()" class="text-sm text-gray-400 hover:text-white px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 transition-all focus-ring">Clear</button>
@@ -534,7 +516,7 @@
             </div>
 
             <!-- Scan status / scanner card -->
-            <div id="scanStatus" class="glass-panel rounded-2xl p-5 md:p-6 flex flex-col gap-3 hidden inner-glow glass-hover">
+            <div id="scanStatus" class="glass-panel rounded-2xl p-6 md:p-8 flex flex-col gap-3 hidden inner-glow glass-hover">
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center">
                         <svg class="w-5 h-5 text-indigo-400 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -556,12 +538,12 @@
             </div>
         </section>
 
-        <!-- Preview Tab -->
-        <section id="preview-section" class="lg:col-span-5 flex flex-col gap-4 hidden fade-up">
+        <!-- Section 2: Code Preview -->
+        <section class="scroll-reveal stagger-2 fade-up" id="preview-section">
             <!-- Code Snippet Preview Panel -->
-            <div class="glass-panel rounded-2xl p-5 md:p-6 flex flex-col gap-3 inner-glow glass-hover">
+            <div class="glass-panel rounded-2xl p-6 md:p-8 flex flex-col gap-4 inner-glow glass-hover">
                 <div class="flex items-center justify-between">
-                    <h4 class="text-sm font-bold text-gray-400 uppercase tracking-widest flex items-center gap-2">
+                    <h4 class="text-base font-bold text-gray-400 uppercase tracking-widest flex items-center gap-2">
                         <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
                         Code Snippet Preview
                     </h4>
@@ -575,117 +557,99 @@
             </div>
         </section>
 
-        <!-- Findings Tab -->
-        <section id="findings-section" class="lg:col-span-7 flex flex-col gap-4 hidden fade-up">
+        <!-- Section 3: Findings -->
+        <section class="scroll-reveal stagger-3 fade-up" id="findings-section">
             <!-- Risk score gauge card -->
             <div class="glass-panel rounded-2xl p-6 md:p-8 flex flex-col items-center gap-6 inner-glow glass-hover">
-                <h3 class="text-base font-bold text-gray-400 uppercase tracking-widest">Risk Analysis</h3>
+                <h3 class="text-lg font-bold text-gray-400 uppercase tracking-widest">Risk Analysis</h3>
                 <div class="flex flex-col md:flex-row items-center gap-8 w-full justify-center">
                     <div class="relative shrink-0">
                         <div class="risk-gauge" id="riskGauge" style="--risk-percent: 0%; --risk-color: var(--severity-emerald); --risk-glow: rgba(16, 185, 129, 0.35);">
-                            <span class="gauge-value" id="riskScoreText" style="font-size: 1.75rem;">0</span>
+                            <span class="gauge-value" id="riskScoreText" style="font-size: 1.9rem;">0</span>
                         </div>
                     </div>
                     <div class="flex flex-col items-center md:items-start text-center md:text-left gap-3">
                         <p class="text-3xl font-bold text-gray-100" id="riskLabel">Minimal risk</p>
-                        <p class="text-base text-gray-400 max-w-xs">Based on detected vulnerabilities and their severity.</p>
-                        <div id="remediationSummary" class="hidden mt-2 p-3 rounded-lg bg-white/5 border border-white/10 w-full">
-                            <p class="text-xs font-bold text-purple-400 uppercase tracking-widest mb-1 flex items-center gap-2">
-                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        <p class="text-lg text-gray-400 max-w-xs">Based on detected vulnerabilities and their severity.</p>
+                        <div id="remediationSummary" class="hidden mt-3 p-4 rounded-lg bg-white/5 border border-white/10 w-full">
+                            <p class="text-sm font-bold text-purple-400 uppercase tracking-widest mb-1 flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
                                 Primary Fix Method
                             </p>
-                            <p id="remediationText" class="text-[15px] text-gray-300 leading-snug">No critical issues detected. Follow security best practices during development.</p>
+                            <p id="remediationText" class="text-lg text-gray-300 leading-snug">No critical issues detected. Follow security best practices during development.</p>
                         </div>
                     </div>
                 </div>
             </div>
 
             <!-- Severity filter pills -->
-            <div class="glass-panel rounded-2xl p-4 md:p-5 flex items-center gap-2 inner-glow glass-hover">
-                <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider shrink-0">Filter by severity</span>
+            <div class="glass-panel rounded-2xl p-5 md:p-6 flex items-center gap-3 inner-glow glass-hover">
+                <span class="text-sm font-semibold text-gray-400 uppercase tracking-wider shrink-0">Filter by severity</span>
                 <div class="flex flex-wrap gap-2 overflow-x-auto pb-1" id="sevFilters">
-                    <button onclick="setSeverityFilter('all')" class="sev-filter-btn active px-3 py-1.5 rounded-lg text-xs font-medium bg-white/10 border border-white/10 text-gray-300 hover:bg-white/20 transition-all focus-ring shrink-0">All</button>
-                    <button onclick="setSeverityFilter('critical')" class="sev-filter-btn sev-crimson px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-crimson/10 hover:border-crimson/40 transition-all focus-ring shrink-0">Critical</button>
-                    <button onclick="setSeverityFilter('high')" class="sev-filter-btn sev-amber px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-amber/10 hover:border-amber/40 transition-all focus-ring shrink-0">High</button>
-                    <button onclick="setSeverityFilter('medium')" class="sev-filter-btn sev-cyan px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-cyan/10 hover:border-cyan/40 transition-all focus-ring shrink-0">Medium</button>
-                    <button onclick="setSeverityFilter('low')" class="sev-filter-btn sev-emerald px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-emerald/10 hover:border-emerald/40 transition-all focus-ring shrink-0">Low</button>
+                    <button onclick="setSeverityFilter('all')" class="sev-filter-btn active px-4 py-2 rounded-lg text-sm font-medium bg-white/10 border border-white/10 text-gray-300 hover:bg-white/20 transition-all focus-ring shrink-0">All</button>
+                    <button onclick="setSeverityFilter('critical')" class="sev-filter-btn sev-crimson px-4 py-2 rounded-lg text-sm font-medium hover:bg-crimson/10 hover:border-crimson/40 transition-all focus-ring shrink-0">Critical</button>
+                    <button onclick="setSeverityFilter('high')" class="sev-filter-btn sev-amber px-4 py-2 rounded-lg text-sm font-medium hover:bg-amber/10 hover:border-amber/40 transition-all focus-ring shrink-0">High</button>
+                    <button onclick="setSeverityFilter('medium')" class="sev-filter-btn sev-cyan px-4 py-2 rounded-lg text-sm font-medium hover:bg-cyan/10 hover:border-cyan/40 transition-all focus-ring shrink-0">Medium</button>
+                    <button onclick="setSeverityFilter('low')" class="sev-filter-btn sev-emerald px-4 py-2 rounded-lg text-sm font-medium hover:bg-emerald/10 hover:border-emerald/40 transition-all focus-ring shrink-0">Low</button>
                 </div>
             </div>
 
             <!-- Vulnerabilities list -->
-            <div id="resultsContainer" class="flex-1 flex flex-col gap-3">
+            <div id="resultsContainer" class="flex-1 flex flex-col gap-5">
                 <!-- results injected here -->
             </div>
-            <div id="emptyState" class="hidden flex-col items-center justify-center py-12 text-center">
-                <div class="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mb-4">
-                    <svg class="w-8 h-8 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div id="emptyState" class="hidden flex-col items-center justify-center py-16 text-center">
+                <div class="w-20 h-20 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mb-5">
+                    <svg class="w-10 h-10 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                     </svg>
                 </div>
-                <h4 class="text-lg font-semibold text-gray-100">No vulnerabilities found</h4>
-                <p class="text-gray-400 text-sm mt-1">Your code looks clean. Run an audit to confirm.</p>
+                <h4 class="text-xl font-semibold text-gray-100">No vulnerabilities found</h4>
+                <p class="text-gray-400 text-base mt-1">Your code looks clean. Run an audit to confirm.</p>
             </div>
         </section>
 
-        <!-- History Tab -->
-        <section id="history-section" class="lg:col-span-7 flex flex-col gap-4 hidden fade-up">
+        <!-- Section 4: History -->
+        <section class="scroll-reveal stagger-4 fade-up" id="history-section">
             <!-- Recent Scans / History -->
-            <div class="glass-panel rounded-2xl p-6 md:p-8 flex flex-col gap-4 inner-glow glass-hover">
+            <div class="glass-panel rounded-2xl p-6 md:p-8 flex flex-col gap-5 inner-glow glass-hover">
                 <div class="flex items-center justify-between gap-3">
-                    <h3 class="text-base font-semibold text-gray-100">Recent Scans</h3>
+                    <h3 class="text-lg font-semibold text-gray-100">Recent Scans</h3>
                     <div class="flex items-center gap-2">
-                        <button onclick="refreshHistory()" class="text-xs text-gray-400 hover:text-white px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 transition-all focus-ring">
-                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                        <button onclick="refreshHistory()" class="text-sm text-gray-400 hover:text-white px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 transition-all focus-ring">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
                         </button>
                     </div>
                 </div>
                 <div id="historyList" class="flex flex-col gap-3 min-h-[120px]">
-                    <div class="text-center py-6 text-gray-500 text-sm">Loading scan history…</div>
+                    <div class="text-center py-6 text-gray-500 text-base">Loading scan history…</div>
                 </div>
                 <div id="historyEmpty" class="hidden text-center py-6">
-                    <div class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-3">
-                        <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    <div class="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-3">
+                        <svg class="w-6 h-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                     </div>
-                    <p class="text-gray-400 text-sm">No recent scans</p>
+                    <p class="text-gray-400 text-base">No recent scans</p>
                 </div>
             </div>
         </section>
     </main>
 
     <!-- Copy toast -->
-    <div id="toast" class="fixed bottom-6 right-6 glass-panel rounded-xl px-4 py-3 shadow-2xl z-50 flex items-center gap-3 border-l-4 border-emerald-500">
-        <div class="w-5 h-5 rounded-full bg-emerald-500 flex items-center justify-center">
+    <div id="toast" class="fixed bottom-8 right-8 glass-panel rounded-xl px-5 py-4 shadow-2xl z-50 flex items-center gap-3 border-l-4 border-emerald-500">
+        <div class="w-6 h-6 rounded-full bg-emerald-500 flex items-center justify-center">
             <svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
             </svg>
         </div>
         <div>
-            <div class="text-sm font-semibold text-gray-100">Fix copied</div>
-            <div class="text-xs text-gray-400">The fix has been copied to your clipboard.</div>
+            <div class="text-base font-semibold text-gray-100">Fix copied</div>
+            <div class="text-sm text-gray-400">The fix has been copied to your clipboard.</div>
         </div>
     </div>
 
     <script>
         let currentResults = null;
         let currentSeverity = 'all';
-
-        // Tab switching logic
-        function switchTab(tabId) {
-            // Update nav styles
-            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
-            const navEl = document.getElementById(`nav-${tabId}`);
-            if (navEl) navEl.classList.add('active');
-
-            // Hide all tabs
-            ['scanner', 'preview', 'findings', 'history'].forEach(t => {
-                const el = document.getElementById(`${t}-section`);
-                if (el) el.classList.add('hidden');
-            });
-
-            // Show selected tab
-            const selected = document.getElementById(`${tabId}-section`);
-            if (selected) selected.classList.remove('hidden');
-        }
 
         const sevColors = {
             critical: { color: '#ef4444', glow: 'rgba(239, 68, 68, 0.4)', border: 'rgba(239, 68, 68, 0.3)', bg: 'rgba(239, 68, 68, 0.08)' },
@@ -765,6 +729,23 @@
             }
             animate();
         })();
+
+        // Scroll reveal — fade in when visible, fade out when scrolled past
+        const observerOptions = {
+            threshold: 0.12,
+            rootMargin: '0px 0px -8% 0px',
+        };
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                } else {
+                    entry.target.classList.remove('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.scroll-reveal').forEach(el => revealObserver.observe(el));
 
         async function runSecurityAudit() {
             const code = document.getElementById('codeInput').value.trim();
@@ -940,7 +921,7 @@
 
                 const s = sevColors[sev] || sevColors.low;
                 const groupSection = document.createElement('div');
-                groupSection.className = 'severity-group fade-up';
+                groupSection.className = 'severity-group scroll-reveal stagger-2';
 
                 groupSection.innerHTML = `
                     <div class="severity-header">
@@ -949,7 +930,7 @@
                     </div>
                     <div class="flex flex-col gap-6">
                         ${groupVulns.map((v, i) => `
-                            <div class="glass-panel rounded-xl p-6 md:p-8 flex flex-col md:flex-row gap-8 inner-glow glass-hover border-l-4 border-l-transparent" style="border-left-color:${s.border}">
+                            <div class="glass-panel rounded-xl p-6 md:p-8 flex flex-col md:flex-row gap-8 inner-glow glass-hover border-l-4 border-l-transparent scroll-reveal stagger-3" style="border-left-color:${s.border}">
                                 <div class="flex-1 min-w-0">
                                     <div class="flex items-center gap-4 mb-3">
                                         <span class="px-3 py-0.5 rounded text-xs font-bold border uppercase" style="color:${s.color};border-color:${s.border};background:${s.bg}">${v.severity}</span>
@@ -989,6 +970,8 @@
                 `;
                 results.appendChild(groupSection);
             });
+            // Re-observe newly added reveal elements
+            document.querySelectorAll('.scroll-reveal').forEach(el => revealObserver.observe(el));
         }
 
         function setSeverityFilter(sev) {
@@ -1074,90 +1057,92 @@ const token = "ghp_hardcoded";`
         }
 
         async function refreshSupabaseStatus() {
-    try {
-        const res = await fetch('/api/health');
-        if (res.ok) {
-            const data = await res.json();
-            const dot = document.getElementById('supabase-dot');
-            const text = document.getElementById('supabase-status-text');
-            const badge = document.getElementById('supabase-badge');
-            const telemetry = data.supabase_telemetry || '';
-            const connected = typeof telemetry === 'string' && telemetry.toLowerCase().includes('supabase') && telemetry.toLowerCase().includes('connected');
-            if (connected) {
-                dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
-                text.textContent = 'Supabase Connected';
-                text.className = 'text-emerald-300';
-                badge.style.background = 'rgba(16,185,129,0.1)';
-                badge.style.borderColor = 'rgba(16,185,129,0.3)';
-            } else {
-                dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse';
-                text.textContent = 'Local Buffer';
-                text.className = 'text-amber-300';
-                badge.style.background = 'rgba(245,158,11,0.1)';
-                badge.style.borderColor = 'rgba(245,158,11,0.3)';
+            try {
+                const res = await fetch('/api/health');
+                if (res.ok) {
+                    const data = await res.json();
+                    const dot = document.getElementById('supabase-dot');
+                    const text = document.getElementById('supabase-status-text');
+                    const badge = document.getElementById('supabase-badge');
+                    const telemetry = data.supabase_telemetry || '';
+                    const connected = typeof telemetry === 'string' && telemetry.toLowerCase().includes('supabase') && telemetry.toLowerCase().includes('connected');
+                    if (connected) {
+                        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
+                        text.textContent = 'Supabase Connected';
+                        text.className = 'text-emerald-300';
+                        badge.style.background = 'rgba(16,185,129,0.1)';
+                        badge.style.borderColor = 'rgba(16,185,129,0.3)';
+                    } else {
+                        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse';
+                        text.textContent = 'Local Buffer';
+                        text.className = 'text-amber-300';
+                        badge.style.background = 'rgba(245,158,11,0.1)';
+                        badge.style.borderColor = 'rgba(245,158,11,0.3)';
+                    }
+                }
+            } catch (e) {
+                // ignore — badge stays on "Local Buffer" default
             }
         }
-    } catch (e) {
-        // ignore — badge stays on "Local Buffer" default
-    }
-}
 
-async function refreshHistory() {
-    const list = document.getElementById('historyList');
-    const empty = document.getElementById('historyEmpty');
-    try {
-        const res = await fetch('/api/supabase-history');
-        if (!res.ok) throw new Error('History unavailable');
-        const data = await res.json();
-        const scans = data.recent_scans || [];
-        if (scans.length === 0) {
-            list.classList.add('hidden');
-            empty.classList.remove('hidden');
-            return;
+        async function refreshHistory() {
+            const list = document.getElementById('historyList');
+            const empty = document.getElementById('historyEmpty');
+            try {
+                const res = await fetch('/api/supabase-history');
+                if (!res.ok) throw new Error('History unavailable');
+                const data = await res.json();
+                const scans = data.recent_scans || [];
+                if (scans.length === 0) {
+                    list.classList.add('hidden');
+                    empty.classList.remove('hidden');
+                    return;
+                }
+                list.classList.remove('hidden');
+                empty.classList.add('hidden');
+                list.innerHTML = scans.map(scan => {
+                    const score = scan.risk_score || 0;
+                    let riskColor, riskLabel;
+                    if (score >= 75) { riskColor = '#ef4444'; riskLabel = 'Critical'; }
+                    else if (score >= 50) { riskColor = '#f59e0b'; riskLabel = 'High'; }
+                    else if (score >= 25) { riskColor = '#22d3ee'; riskLabel = 'Moderate'; }
+                    else { riskColor = '#10b981'; riskLabel = 'Minimal'; }
+                    const sevCounts = (scan.severity_counts || {});
+                    const sevHtml = Object.entries(sevCounts).map(([sev, count]) => {
+                        const c = sevColors[sev] || sevColors.low;
+                        return `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold border" style="color:${c.color};border-color:${c.border};background:${c.bg}">${sev.toUpperCase()} ${count}</span>`;
+                    }).join('');
+                    return `
+                        <div class="glass-panel rounded-xl p-3 md:p-4 flex flex-col md:flex-row gap-3 inner-glow scroll-reveal stagger-1">
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between mb-1">
+                                    <h4 class="text-sm font-semibold text-gray-100 truncate">${escapeHtml(scan.target_hash || 'scan')} ${scan.scan_mode ? `<span class="text-xs text-gray-500 ml-2">[${scan.scan_mode}]</span>` : ''}</h4>
+                                    <span class="text-xs font-mono text-gray-500">${new Date(scan.created_at || Date.now()).toLocaleString()}</span>
+                                </div>
+                                <div class="flex items-center gap-2 mb-2">
+                                    <span class="text-xs font-bold" style="color:${riskColor}">${riskLabel} risk</span>
+                                    <span class="w-1 h-1 rounded-full bg-gray-600"></span>
+                                    <span class="text-xs text-gray-500 font-mono">Score: ${score}</span>
+                                    <span class="w-1 h-1 rounded-full bg-gray-600"></span>
+                                    <span class="text-xs text-gray-500 font-mono">Model: ${escapeHtml(scan.model_name || '—')}</span>
+                                </div>
+                                <div class="flex gap-2">${sevHtml || '<span class="text-xs text-gray-500">No severity data</span>'}</div>
+                            </div>
+                            <div class="risk-gauge" style="--risk-percent: ${Math.min(score,100)}%; --risk-color: ${riskColor}; --risk-glow: ${score>=75?'rgba(239,68,68,0.4)': score>=50?'rgba(245,158,11,0.4)': score>=25?'rgba(34,211,238,0.4)':'rgba(16,185,129,0.35)'}; width: 56px; height: 56px;">
+                                <span class="gauge-value" style="font-size: 0.85rem">${score}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                // Re-observe newly added reveal elements
+                document.querySelectorAll('.scroll-reveal').forEach(el => revealObserver.observe(el));
+            } catch (e) {
+                list.innerHTML = `<div class="text-center py-4 text-red-500 text-sm">Unable to load history</div>`;
+                empty.classList.add('hidden');
+            }
         }
-        list.classList.remove('hidden');
-        empty.classList.add('hidden');
-        list.innerHTML = scans.map(scan => {
-            const score = scan.risk_score || 0;
-            let riskColor, riskLabel;
-            if (score >= 75) { riskColor = '#ef4444'; riskLabel = 'Critical'; }
-            else if (score >= 50) { riskColor = '#f59e0b'; riskLabel = 'High'; }
-            else if (score >= 25) { riskColor = '#22d3ee'; riskLabel = 'Moderate'; }
-            else { riskColor = '#10b981'; riskLabel = 'Minimal'; }
-            const sevCounts = (scan.severity_counts || {});
-            const sevHtml = Object.entries(sevCounts).map(([sev, count]) => {
-                const c = sevColors[sev] || sevColors.low;
-                return `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold border" style="color:${c.color};border-color:${c.border};background:${c.bg}">${sev.toUpperCase()} ${count}</span>`;
-            }).join('');
-            return `
-                <div class="glass-panel rounded-xl p-3 md:p-4 flex flex-col md:flex-row gap-3 inner-glow">
-                    <div class="flex-1 min-w-0">
-                        <div class="flex items-center justify-between mb-1">
-                            <h4 class="text-sm font-semibold text-gray-100 truncate">${escapeHtml(scan.target_hash || 'scan')} ${scan.scan_mode ? `<span class="text-xs text-gray-500 ml-2">[${scan.scan_mode}]</span>` : ''}</h4>
-                            <span class="text-xs font-mono text-gray-500">${new Date(scan.created_at || Date.now()).toLocaleString()}</span>
-                        </div>
-                        <div class="flex items-center gap-2 mb-2">
-                            <span class="text-xs font-bold" style="color:${riskColor}">${riskLabel} risk</span>
-                            <span class="w-1 h-1 rounded-full bg-gray-600"></span>
-                            <span class="text-xs text-gray-500 font-mono">Score: ${score}</span>
-                            <span class="w-1 h-1 rounded-full bg-gray-600"></span>
-                            <span class="text-xs text-gray-500 font-mono">Model: ${escapeHtml(scan.model_name || '—')}</span>
-                        </div>
-                        <div class="flex gap-2">${sevHtml || '<span class="text-xs text-gray-500">No severity data</span>'}</div>
-                    </div>
-                    <div class="risk-gauge" style="--risk-percent: ${Math.min(score,100)}%; --risk-color: ${riskColor}; --risk-glow: ${score>=75?'rgba(239,68,68,0.4)': score>=50?'rgba(245,158,11,0.4)': score>=25?'rgba(34,211,238,0.4)':'rgba(16,185,129,0.35)'}; width: 56px; height: 56px;">
-                        <span class="gauge-value" style="font-size: 0.85rem">${score}</span>
-                    </div>
-                </div>
-            `;
-        }).join('');
-    } catch (e) {
-        list.innerHTML = `<div class="text-center py-4 text-red-500 text-sm">Unable to load history</div>`;
-        empty.classList.add('hidden');
-    }
-}
 
-escapeHtml = (unsafe) => {
+        escapeHtml = (unsafe) => {
             return unsafe
                 .replace(/&/g, "&amp;")
                 .replace(/</g, "&lt;")
@@ -1177,8 +1162,6 @@ escapeHtml = (unsafe) => {
             document.querySelectorAll('.fade-up').forEach(el => el.classList.add('force-visible'));
             const results = document.getElementById('resultsContainer');
             if (results) results.classList.remove('hidden');
-            // Default to Scanner tab
-            switchTab('scanner');
             Promise.resolve().then(refreshSupabaseStatus).catch(() => {});
             Promise.resolve().then(refreshHistory).catch(() => {});
         });
