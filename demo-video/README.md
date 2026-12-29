@@ -1,75 +1,34 @@
-# 🎬 Demo Video Guide
+# 🎬 CodeGuard — Demo Video Script & Playbook
 
-> **Goal:** a 2-minute video that makes someone who has never seen your project say "oh, that's cool."
-> Record it BEFORE the deadline hour — rendering and uploading always takes longer than you think.
-
----
-
-## 🎯 The Script (copy, fill, read aloud)
-
-Total target: **90–120 seconds.**
-
-| Section | Time | What to say / show |
-|---------|------|--------------------|
-| Hook + intro | 0:00–0:10 | "Hi, we're Team ___ and this is ___ — [one-line pitch]." |
-| Problem | 0:10–0:25 | The pain point, in user terms. One stat or example. |
-| Solution | 0:25–0:45 | What your product does, while showing the home screen. |
-| Live demo | 0:45–1:30 | The happy path: input → action → result. Narrate every click. |
-| Closing | 1:30–1:45 | Impact + what's next + "Thanks for watching!" |
-
-**Script-writing tips**
-
-- Write it word-for-word, then read it out loud twice — cut anything you stumble on.
-- Show the product by 0:30 at the latest. Nobody rewatches a slow intro.
-- Narrate actions: "I upload my notes… and in 5 seconds we get flashcards."
+**Target Length:** 2–3 minutes  
+**Target Audience:** Hackathon Judges & Security Engineers
 
 ---
 
-## 🎙 Recording
+## 🎯 Script & Timing
 
-**Tools (all free):**
-
-- **Loom** — easiest, records screen + face bubble, instant link
-- **OBS Studio** — most control, no watermark
-- **Zoom** — start a meeting alone, share screen, record
-- **Screen Studio** (macOS) — prettiest result
-
-**Before you hit record:**
-
-- [ ] Close notifications (Do Not Disturb ON)
-- [ ] Hide bookmarks bar + extra tabs
-- [ ] App pre-loaded with good sample data (no empty states, no lorem ipsum)
-- [ ] Quiet room, mic close to mouth
-- [ ] Do one 15-second test recording and listen to it
-
-**While recording:**
-
-- Move the cursor slowly and deliberately
-- If you mess up, pause 3 seconds and redo the sentence — easy to cut later
-- Energy matters: smile while talking, it's audible
+| Timestamp | Visual Cue | Narration |
+|---|---|---|
+| **0:00–0:15** | Intro overlay with float particle animations | "Every line of code you ship could be a vulnerability. Meet CodeGuard — an air-gapped security auditor running locally." |
+| **0:15–0:35** | Top bar, model info (`gemma3:4b`), status pills | "CodeGuard runs 100% locally with Gemma 3 via Ollama. No data leaks, no cloud dependencies. All processing stays on your machine." |
+| **0:35–0:55** | Click "Load Vuln. Python", editor fills, preview syncs | "Load code into the editor. Notice the live line-numbered Code Preview that updates instantly as you edit." |
+| **0:55–1:25** | Click "Run Security Audit", progress bar, risk gauge animates | "Click 'Run Security Audit'. Gemma analyzes your code locally, producing an animated Risk Score gauge and a primary fix method." |
+| **1:25–1:50** | Findings cards, severity badges, "How to Debug It" | "Findings are sorted critical-first. Each item details the vulnerability, gives step-by-step debugging guides, and provides a patched snippet." |
+| **1:50–2:10** | Click "Copy Fix", visual checkmark, toast popup | "One-click copy for patched code snippets with visual toast feedback. The preview panel highlights flagged lines in red." |
+| **2:10–2:30** | History list, Supabase/Local Buffer status | "Recent scans are automatically archived locally with full risk metrics and severity counts." |
+| **2:30–2:45** | Full workspace zoom-out | "CodeGuard: local, air-gapped security analysis for developers who value privacy." |
 
 ---
 
-## ✂️ Editing & Export
+## 🛠 Setup & Recording Checklist
 
-- Trim dead air at start/end (CapCut, iMovie, Clipchamp — all free)
-- **Resolution:** 1080p · **Format:** MP4 · **Length:** under 2 minutes
-- Check the audio on the final export — most common fail is silent video
-
----
-
-## ⬆️ Uploading
-
-1. Upload to **YouTube** → visibility **Unlisted** (NOT Private — judges can't open private links)
-2. Watch your own link in an incognito window to confirm it plays
-3. Paste the link in your Devpost submission and in the main README
+- [x] Resolution: 1080p, 60fps
+- [x] Run `vercel dev` locally
+- [x] Clear browser cache/history before recording
+- [x] Confirm `gemma3:4b` model is loaded in Ollama
+- [x] Test toast notifications & clipboard permissions
+- [x] Upload to YouTube as **Unlisted** (or public) and link in Devpost
 
 ---
 
-## ✅ Final check
-
-- [ ] Under 2 minutes
-- [ ] Audio is clear
-- [ ] Product visible by 0:30
-- [ ] Link works in incognito
-- [ ] Linked on Devpost + README
+*Refer to `demo-script.html` for a full printable storyboard script.*

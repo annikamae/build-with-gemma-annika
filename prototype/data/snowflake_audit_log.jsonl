@@ -25,3 +25,6 @@
 {"timestamp": "2026-12-17T07:44:27.881029+00:00", "scan_type": "code_snippet", "risk_score": 88, "vulnerabilities_count": 2, "model": "gemma3:4b", "repo_hash": "local-dev-repo"}
 {"timestamp": "2026-12-17T07:44:27.881029+00:00", "scan_type": "code_snippet", "risk_score": 88, "vulnerabilities_count": 2, "model": "gemma3:4b", "repo_hash": "local-dev-repo"}
 {"timestamp": "2026-12-17T09:05:51.703275+00:00", "scan_type": "code_snippet", "risk_score": 88, "vulnerabilities_count": 2, "model": "gemma3:4b", "repo_hash": "local-dev-repo"}
+{"timestamp": "2026-12-29T16:25:15.774475+00:00", "scan_type": "code_snippet", "risk_score": 70, "vulnerabilities_count": 2, "model": "gemma3:4b", "repo_hash": "local-dev-repo"}
+{"timestamp": "2026-12-29T16:25:52.615746+00:00", "scan_type": "code_snippet", "risk_score": 78, "vulnerabilities_count": 3, "model": "gemma3:4b", "repo_hash": "local-dev-repo"}
+{"timestamp": "2026-12-29T16:25:58.609575+00:00", "scan_type": "code_snippet", "risk_score": 88, "vulnerabilities_count": 4, "model": "gemma3:4b", "repo_hash": "local-dev-repo"}
