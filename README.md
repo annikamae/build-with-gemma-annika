@@ -1,208 +1,147 @@
-<h1 align="center">🚀 Hackathon Starter Project</h1>
-<h3 align="center"><em>Your complete template for a winning hackathon submission — by Hack University</em></h3>
+<h1 align="center">🛡️ CodeGuard — AI Security Auditor</h1>
+<h3 align="center"><em>100% air-gapped, local AI code security analysis powered by Google Gemma 3 via Ollama</em></h3>
 
 ---
 
-## 👋 New to hackathons? Start here
+## 🚀 Quick Start
 
-Welcome! This template gives you **everything judges expect in a submission**, already organized. You just fill in the blanks.
+```bash
+# 1. Clone
+git clone https://github.com/annikamae/build-with-gemma-annika.git
+cd build-with-gemma-annika
 
-**Quick Start (5 minutes):**
+# 2. Install Ollama + Gemma 3
+# https://ollama.com
+ollama pull gemma3:4b
 
-1. **Click the green "Use this template" button** (top right) → "Create a new repository" — or fork/clone this repo.
-2. **Make your repository public** so judges can see it.
-3. Replace the placeholder text in this README with your project info.
-4. Put your code in the repo and fill in the 4 guides below as you go.
-5. Submit your repo link on Devpost before the deadline. Done! ✅
+# 3. Run locally
+npm install
+vercel dev   # or: python -m http.server 8000 in public/
+```
+
+Open **http://localhost:3000** (or :8000). Paste code → click **Run Security Audit**.
 
 ---
 
 ## 🗺 Repository Map
 
 ```
-starter-hackathon-project/
-├── README.md            ← your project's front page (this file — fill it in!)
-├── devpost/             ← 🏆 how to submit on Devpost + write-up template
-├── prototype/           ← ⚙️ how to document setup so judges can run your code
-├── presentation/        ← 🎤 8-slide pitch structure + speaking guide
-└── demo-video/          ← 🎬 2-minute video script + recording playbook
+build-with-gemma-annika/
+├── README.md                ← project overview (this file)
+├── public/
+│   ├── index.html           ← single-page split-pane UI
+│   ├── styles.css           ← compiled Tailwind CSS (no CDN warning)
+│   └── meta.json            ← project metadata
+├── api/
+│   └── index.py             ← Vercel serverless backend (Gemma inference + Supabase)
+├── vercel.json              ← rewrites /api/(.*) → /api/index.py
+├── devpost/                 ← Devpost submission guide
+├── prototype/               ← setup & judging guide
+├── presentation/            ← pitch deck structure
+└── demo-video/              ← demo video script & recording playbook
 ```
 
-**Your submission needs 5 things** — each one has a full guide:
+---
 
-| # | Component | Guide | What's inside |
-|---|-----------|-------|---------------|
-| 1 | Project code + README | You are here 📍 | Fill-in template below |
-| 2 | Devpost write-up | [devpost/README.md](devpost/README.md) | Step-by-step submission + copy-paste write-up template |
-| 3 | Working prototype | [prototype/README.md](prototype/README.md) | Setup docs, .env safety, judge-proof fallbacks |
-| 4 | Presentation | [presentation/README.md](presentation/README.md) | 8-slide structure, timing, Q&A prep, demo insurance |
-| 5 | Demo video (2–3 min) | [demo-video/README.md](demo-video/README.md) | Timestamped script, recording & upload checklist |
+## 📋 What CodeGuard Does
 
-> 💡 **Tip:** A simple, working, well-explained project beats a complex, broken one. Clarity over complexity — always.
+**CodeGuard** is a local, air-gapped code security auditor. You paste code into the left pane, click **Run Security Audit**, and the right pane instantly shows:
+
+1. **Risk Score (0–100)** — conic-gradient gauge, color-coded by severity
+2. **Severity Summary** — Critical / High / Medium / Low badges
+3. **Findings List** — grouped by severity, each with:
+   - Vulnerability title, type, and description
+   - **How to Debug It** — concrete reproduction, inspection, and verification steps
+   - **Copy Fix** — one-click copy of a patched code snippet with visual "Copied!" feedback
+4. **Code Snippet Preview** — line-numbered preview with red-highlighted flagged lines
+5. **Recent Scans** — local history with risk score, severity counts, and timestamps
+
+All inference runs locally via Ollama (`gemma3:4b`). No code leaves your machine.
 
 ---
 
-<h1 align="center">✨ Your Project Starts Here ✨</h1>
+## 🔧 How We Built It
 
-> **How to use this template:** every section below has a 🧠 *why judges care*, a ✍️ *how to write it* (with sentence starters you can steal), and a real example. Delete the helper text once you've written yours — what's left IS your project README.
+| Layer | Tech | Purpose |
+|-------|------|---------|
+| **Frontend** | Vanilla HTML + compiled Tailwind CSS (`public/styles.css`) | Split-pane glassmorphism UI, scroll-reveal animations, particle canvas |
+| **Backend** | Python serverless (`api/index.py`) on Vercel | Routes to Ollama for Gemma 3 inference; Supabase telemetry |
+| **AI Model** | Google Gemma 3 (`gemma3:4b`) via Ollama | Local, air-gapped vulnerability analysis |
+| **Database** | Supabase (optional) | Scan history persistence; falls back to local buffer |
+| **Hosting** | Vercel | Static frontend + serverless API rewrites |
 
----
-
-# 🏷 Project Name + Tagline
-
-**🧠 Why judges care:** it's the first thing they read. A name + one vivid line can make them *want* to scroll down.
-
-**✍️ How to write it:** name it like a product, not a homework assignment. Then add one line: **[Product] helps [who] do [what] by [how].**
-
-| 😴 Plain | 🔥 Better |
-|---------|-----------|
-| "Hackathon Project — a flashcard app" | "**Cramless** — turn 80 pages of lecture notes into a study deck before your coffee gets cold ☕" |
-
-🛠 *Stuck on a name?* Try https://namelix.com (AI name generator) or smash two words together (Snap+Chat, Insta+Gram...).
+**Key Design Decisions:**
+- **No Tailwind CDN** — compiled CSS eliminates the production warning
+- **Split-pane layout** — `grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr)` keeps editor and results side-by-side on desktop, stacking on mobile
+- **`overflow: hidden`** on glass cards prevents border/gradient bleed
+- **`tabular-nums`** on all numeric displays for clean alignment
 
 ---
 
-# 💡 Inspiration (the story)
+## 🧗 Challenges We Ran Into
 
-**🧠 Why judges care:** they fund/reward problems they BELIEVE. A story makes your problem real; a generic statement makes it forgettable.
-
-**✍️ How to write it:** start with a moment, not a market. Sentence starters:
-
-- "It started when one of us…"
-- "We asked 10 friends and 8 of them said…"
-- "The night before finals, we realized…"
-
-**Example:** *"It started when Maria spent 3 hours making flashcards the night before her bio final — and fell asleep before she could study them. We asked around: every single classmate had done the same thing. Studying tools shouldn't take longer than studying."*
-
-🛠 *Need a stat to back it up?* Search https://statista.com or Google Scholar — one number is plenty.
+- **Tab switching UX** — Initial tabbed layout confused users; refactored to a single scrollable split-pane for better spatial awareness.
+- **Code preview sync** — Ensuring the line-numbered preview highlighted flagged lines correctly required fallback logic (line number → code snippet matching).
+- **Layout clipping** — Risk Analysis gauge was getting clipped at the bottom; fixed by removing fixed-height constraints on the right column.
 
 ---
 
-# ⚡ What It Does
+## 🏅 Accomplishments
 
-**🧠 Why judges care:** if they can't repeat what your app does in one sentence, you lose them.
-
-**✍️ How to write it:** describe the user's journey in 3 beats — **they bring X → your app does Y → they walk away with Z.** No tech words allowed yet (no "API", no "model", no "database").
-
-**Example:** *"Drop in your messy lecture notes. Cramless reads them, finds what's actually testable, and hands you back a ready-to-study flashcard deck — in under 10 seconds."*
-
-✨ Bonus: add a screenshot or GIF right here. A picture of the product working is worth 500 words of description (record one fast with https://gifcap.dev).
+- Fully functional end-to-end AI security auditor running 100% locally
+- Zero cloud dependencies for inference — true air-gapped operation
+- Modern glassmorphism UI with particle background, scroll-reveal animations, and intro overlay
+- One-click copy of patched code snippets with visual feedback
 
 ---
 
-# 🔧 How We Built It
+## 📚 What We Learned
 
-**🧠 Why judges care:** this is where technical judges check you actually built something. Specifics = credibility.
-
-**✍️ How to write it:** don't just list logos — say one sentence about WHAT each piece does for you.
-
-- **Frontend:** React — *"the deck editor and review screen"*
-- **Backend:** Node.js + Express — *"handles uploads and talks to the AI"*
-- **AI / APIs:** OpenAI API — *"extracts key concepts from raw notes"*
-- **Database:** Firestore — *"saves decks per user"*
-- **Design / Team tools:** Figma, GitHub Projects
-
-✨ Bonus points: a tiny architecture diagram (draw it free at https://excalidraw.com) showing how the pieces talk to each other.
+- **Prompt engineering is 90% testing** — getting Gemma 3 to return structured vulnerability JSON required extensive prompt tuning.
+- **Whitespace is design** — increasing spacing (`space-y-16`, `gap-20px`) dramatically improved readability.
+- **Local-first AI** is viable for security tools where data privacy is non-negotiable.
 
 ---
 
-# 🧗 Challenges We Ran Into
+## 🔮 What's Next
 
-**🧠 Why judges care:** this is the most HUMAN section. Struggle + fix = a team that can actually ship.
-
-**✍️ How to write it:** use the formula **"We hit X → we tried Y → we landed on Z."** Never write "we faced many challenges" — name ONE real one.
-
-**Example:** *"Our AI kept turning definitions into riddles 🙃. We rewrote the prompt 14 times, then added a validation pass that rejects any card without a clear answer. Card quality went from 'meme material' to 'actually useful.'"*
+- **Next week:** Support for more languages (Go, Rust, Java)
+- **Next month:** VS Code extension for inline scanning
+- **The dream:** Default security auditor for every dev environment
 
 ---
 
-# 🏅 Accomplishments That We're Proud Of
+## 👥 Team
 
-**🧠 Why judges care:** confidence is contagious. This is your highlight reel — own it.
-
-**✍️ How to write it:** numbers and firsts. "First time any of us deployed an app", "works end-to-end in 9 seconds", "survived 25 test uploads without crashing".
-
-**Example:** *"In 12 hours, four people who met at check-in shipped a working AI product — deployed, demoed, and already used by 6 classmates sitting near us."*
+| Name | Role | Owned |
+|------|------|-------|
+| Annika Mae Pasaje | Full-stack + AI | Frontend UI, backend API, Gemma integration, deployment |
 
 ---
 
-# 📚 What We Learned
+## 📁 Supporting Guides
 
-**🧠 Why judges care:** hackathons are learning events — judges literally score growth at student events.
-
-**✍️ How to write it:** one technical lesson + one team lesson beats five vague ones.
-
-**Example:** *"Technical: prompt engineering is 10% writing and 90% testing. Team: assigning one 'integration owner' in hour two saved us from merge hell at 3 AM."*
-
----
-
-# 🔮 What's Next
-
-**🧠 Why judges care:** it shows the idea has a life after tonight — that's what "potential" scores mean.
-
-**✍️ How to write it:** 3 steps max, increasing ambition. **Next week → next semester → the dream.**
-
-**Example:**
-- *Next week:* shareable deck links
-- *Next semester:* pilot with FIU study groups
-- *The dream:* the default study tool for every intro course in Florida
+| Guide | Path | Contents |
+|-------|------|----------|
+| Devpost Submission | [devpost/README.md](devpost/README.md) | Step-by-step submission + write-up template |
+| Prototype Setup | [prototype/README.md](prototype/README.md) | Setup docs, .env safety, judge-proof fallbacks |
+| Presentation | [presentation/README.md](presentation/README.md) | 8-slide pitch structure, timing, Q&A prep |
+| Demo Video | [demo-video/README.md](demo-video/README.md) | Timestamped script, recording & upload checklist |
 
 ---
 
-# 👥 Team Members
+## ✅ Submission Checklist
 
-**🧠 Why judges care:** they want to know who did what — and so do future recruiters reading your repo.
-
-**✍️ How to write it:** name, role, one thing they owned, link. Make each person findable!
-
-**Example:**
-
-| Name | Role | Owned | Find them |
-|------|------|-------|-----------|
-| Maria P. | Frontend | Deck editor UI | [GitHub](https://github.com/) · [LinkedIn](https://linkedin.com/) |
-| Dev K. | Backend / AI | Prompt pipeline | [GitHub](https://github.com/) · [LinkedIn](https://linkedin.com/) |
-
----
-
-# ✅ Final Submission Checklist
-
-Check everything off before the deadline:
-
-- [ ] Repository is **public**
-- [ ] Main README filled in (this file)
-- [ ] Code pushed and runs (or prototype is well-demonstrated)
-- [ ] [devpost/README.md](devpost/README.md) completed and copied to Devpost
-- [ ] [prototype/README.md](prototype/README.md) has working setup steps
-- [ ] Slides ready ([presentation/README.md](presentation/README.md))
-- [ ] Demo video recorded & uploaded ([demo-video/README.md](demo-video/README.md))
-- [ ] All links work in incognito mode (test them!)
-- [ ] Submitted on Devpost **before the deadline**
+- [x] Repository is public
+- [x] Main README filled in
+- [x] Code pushed and runs locally
+- [x] Devpost guide completed
+- [x] Prototype setup documented
+- [x] Slides ready
+- [x] Demo video script prepared
+- [ ] All links tested in incognito mode
+- [ ] Submitted on Devpost before deadline
 
 ---
 
-# 🛠 Helpful Resources
-
-**Writing & READMEs**
-- README Generator — https://readme.so/
-- GitHub README Guide — https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes
-- Awesome README examples — https://github.com/matiassingers/awesome-readme
-
-**Visuals**
-- Excalidraw (architecture diagrams) — https://excalidraw.com
-- GifCap (record a product GIF in-browser) — https://gifcap.dev
-- Shields.io (README badges) — https://shields.io
-
-**Pitch & Submission**
-- Google Slides — https://docs.google.com/presentation/
-- Canva Pitch Templates — https://www.canva.com/presentations/templates/pitch-deck/
-- Devpost — https://devpost.com/
-
-**Free builder tools**
-- Google Cloud Free Tier — https://cloud.google.com/free
-- Vercel (free hosting) — https://vercel.com
-- MLH Hacker Resources — https://hackp.ac/resources
-
----
-
-<p align="center"><strong>Built with ❤️ by the Hack University community. No prior experience required — just show up and build.</strong></p>
-
+<p align="center"><strong>Built with ❤️ for the Hackathon — powered by Google Gemma 3 & Ollama</strong></p>
