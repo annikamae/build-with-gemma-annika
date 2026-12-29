@@ -111,28 +111,84 @@ def log_audit_telemetry(scan_type: str, result: dict):
     except Exception:
         pass
 
+SEVERITY_WEIGHTS = {"CRITICAL": 0.45, "HIGH": 0.28, "MEDIUM": 0.14, "LOW": 0.05}
+
+# (severity, type, title, regex, explanation, debug_steps, patched_code)
+DEMO_RULES = [
+    ("CRITICAL", "Command Injection", "Shell command built from untrusted input",
+     r"os\.system\(|subprocess\.\w+\([^)]*shell\s*=\s*True|\bexecSync\(|(?<![\w.])exec\(\s*(`|[A-Za-z_]|[\"'][^\"']*[\"']\s*\+)",
+     "User-controlled data reaches a shell, so an attacker can append commands such as `; rm -rf /`.",
+     "Trace where the argument originates; confirm whether it is user-controlled|Try the payload `x; id` and watch whether `id` runs|Replace the shell call with an argument list (no shell)|Validate the input against an allow-list",
+     "subprocess.run(['ping', '-c', '1', host], check=True)  # no shell, args as a list"),
+    ("CRITICAL", "Code Injection", "Dynamic evaluation of user-supplied code",
+     r"\beval\(|\bnew Function\(",
+     "`eval` executes arbitrary code supplied by the caller, giving full control of the process.",
+     "Find every caller that feeds data into eval|Send `process.exit()` as input to confirm execution|Replace eval with a parser such as JSON.parse or ast.literal_eval|Remove the endpoint if dynamic code is not required",
+     "const payload = JSON.parse(req.body.code); // parse data, never execute it"),
+    ("CRITICAL", "Hardcoded Secret / Token", "Credential committed in source code",
+     r"(?i)(secret|token|api[_-]?key|passw(or)?d|passwd)\w*\s*[:=]\s*[\"'][^\"']{6,}[\"']|\bsk-[A-Za-z0-9_-]{8,}|\bghp_\w+",
+     "A secret is embedded in the source, so anyone with repository access (or a leaked build) can reuse it.",
+     "Search git history for the value (`git log -S`)|Rotate the exposed credential immediately|Load it from an environment variable or secret manager|Add a pre-commit secret scanner",
+     "SECRET = os.environ['APP_SECRET']  # JS: process.env.APP_SECRET"),
+    ("CRITICAL", "SQL Injection", "SQL query built with string concatenation",
+     r"(?i)(execute|query)\(\s*(f[\"']|[\"'][^\"']*(select|insert|update|delete)[^\"']*[\"']\s*(\+|%)|.*\.format\()|[\"']\s*(select|insert|update|delete)\b[^\"']*[\"']\s*\+",
+     "Input is concatenated into SQL, so `' OR 1=1 --` can read or alter any row.",
+     "Log the final SQL string and inspect how input is spliced in|Test with `' OR '1'='1` and compare row counts|Switch to parameterised queries|Apply least-privilege database credentials",
+     "cursor.execute('SELECT * FROM users WHERE name = ?', (name,))"),
+    ("HIGH", "Insecure Deserialization", "Untrusted data deserialised with an unsafe loader",
+     r"pickle\.loads?\(|marshal\.loads?\(|yaml\.load\((?![^)]*SafeLoader)|node-serialize",
+     "Unpickling attacker-controlled bytes can execute arbitrary code during load.",
+     "Identify the source of the bytes (file, socket, cookie)|Confirm whether it can be modified by a user|Replace pickle with JSON or a schema-validated format|Sign payloads if binary is unavoidable",
+     "data = json.load(f)  # use yaml.safe_load for YAML"),
+    ("HIGH", "Cross-Site Scripting (XSS)", "Unescaped input written into HTML",
+     r"innerHTML\s*=|document\.write\(|dangerouslySetInnerHTML|res\.send\([^)]*\+[^)]*req\.",
+     "Unescaped user input rendered as HTML lets an attacker run script in other users' browsers.",
+     "Submit `<img src=x onerror=alert(1)>` and watch for execution|Find where the value is inserted into the DOM or response|Use textContent or an escaping template engine|Add a Content-Security-Policy header",
+     "el.textContent = req.query.name;  // or escape before res.send"),
+    ("MEDIUM", "Weak Cryptography", "Broken hash or predictable randomness",
+     r"hashlib\.(md5|sha1)\(|createHash\(['\"](md5|sha1)['\"]\)|Math\.random\(\)",
+     "MD5/SHA-1 and Math.random are unsuitable for passwords, tokens or signatures.",
+     "Check whether the value protects a password or session|Review how the token or hash is generated|Switch to bcrypt/argon2 or a CSPRNG",
+     "token = secrets.token_urlsafe(32)  # JS: crypto.randomBytes(32).toString('hex')"),
+    ("LOW", "Insecure Configuration", "Debug mode or TLS verification disabled",
+     r"verify\s*=\s*False|DEBUG\s*=\s*True|rejectUnauthorized\s*:\s*false",
+     "Debug flags or disabled certificate checks weaken production security.",
+     "Confirm the flag is not enabled in production|Drive it from an environment variable",
+     "requests.get(url, timeout=10)  # keep TLS verification on"),
+]
+
+def rule_based_audit(code_snippet: str):
+    """Deterministic, content-aware audit used in DEMO_MODE (no Ollama required)."""
+    import re
+    findings = []
+    for i, line in enumerate(code_snippet.splitlines(), start=1):
+        stripped = line.strip()
+        if not stripped or stripped.startswith(("#", "//")):
+            continue
+        for severity, vtype, title, pattern, explanation, debug, patch in DEMO_RULES:
+            if re.search(pattern, line):
+                findings.append({
+                    "severity": severity, "type": vtype, "title": title, "line": i,
+                    "explanation": explanation, "description": explanation,
+                    "debug_steps": debug.split("|"), "patched_code": patch, "fix": patch,
+                })
+                break
+    findings.sort(key=lambda f: list(SEVERITY_WEIGHTS).index(f["severity"]))
+    findings = findings[:20]
+    remaining = 1.0
+    for f in findings:
+        remaining *= 1 - SEVERITY_WEIGHTS[f["severity"]]
+    score = round((1 - remaining) * 100)
+    if findings:
+        top = findings[0]
+        summary = f"{len(findings)} issue(s) found. Most severe: {top['type']} on line {top['line']}."
+    else:
+        summary = "No known vulnerability patterns detected."
+    return {"risk_score": score, "summary": summary, "vulnerabilities": findings}
+
 def get_ai_audit(code_snippet: str):
     if DEMO_MODE:
-        result = {
-            "risk_score": 88,
-            "summary": "Critical vulnerabilities found: Hardcoded secrets and unsanitized SQL injection vectors in authentication handler.",
-            "vulnerabilities": [
-                {
-                    "severity": "CRITICAL",
-                    "type": "Hardcoded Secret / Token",
-                    "line": 5,
-                    "explanation": "JWT secret key is hardcoded directly in source code.",
-                    "patched_code": "JWT_SECRET = os.getenv('JWT_SECRET')"
-                },
-                {
-                    "severity": "CRITICAL",
-                    "type": "SQL Injection",
-                    "line": 14,
-                    "explanation": "Unsanitized user input string interpolation into SQL query.",
-                    "patched_code": "cursor.execute('SELECT * FROM users WHERE username = ? AND password = ?', (username, password))"
-                }
-            ]
-        }
+        result = rule_based_audit(code_snippet)
         log_audit_telemetry("code_snippet", result)
         return result
 
