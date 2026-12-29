@@ -64,13 +64,14 @@ All inference runs locally via Ollama (`gemma3:4b`). No code leaves your machine
 
 | Layer | Tech | Purpose |
 |-------|------|---------|
-| **Frontend** | Vanilla HTML + compiled Tailwind CSS (`public/styles.css`) | Split-pane glassmorphism UI, scroll-reveal animations, particle canvas |
+| **Frontend** | Vanilla HTML + compiled Tailwind CSS (`public/styles.css`) | Split-pane glassmorphism UI, 5s intro overlay (skippable), particle canvas, local scan history (localStorage) |
 | **Backend** | Python serverless (`api/index.py`) on Vercel | Routes to Ollama for Gemma 3 inference; Supabase telemetry |
 | **AI Model** | Google Gemma 3 (`gemma3:4b`) via Ollama | Local, air-gapped vulnerability analysis |
 | **Database** | Supabase (optional) | Scan history persistence; falls back to local buffer |
 | **Hosting** | Vercel | Static frontend + serverless API rewrites |
 
 **Key Design Decisions:**
+- **Demo-safe fallback** — if /api/* is slow or unreachable, the UI falls back to a built-in rule engine (clearly labelled) so it never stays blank
 - **No Tailwind CDN** — compiled CSS eliminates the production warning
 - **Split-pane layout** — `grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr)` keeps editor and results side-by-side on desktop, stacking on mobile
 - **`overflow: hidden`** on glass cards prevents border/gradient bleed
@@ -90,7 +91,7 @@ All inference runs locally via Ollama (`gemma3:4b`). No code leaves your machine
 
 - Fully functional end-to-end AI security auditor running 100% locally
 - Zero cloud dependencies for inference — true air-gapped operation
-- Modern glassmorphism UI with particle background, scroll-reveal animations, and intro overlay
+- Modern glassmorphism UI with particle background, skippable intro overlay, animated risk gauge, and Copy Fix toast
 - One-click copy of patched code snippets with visual feedback
 
 ---
